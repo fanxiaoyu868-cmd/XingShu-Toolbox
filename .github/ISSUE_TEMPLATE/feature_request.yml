@@ -1,0 +1,26 @@
+name: Feature Request
+description: Propose a new optimization module, UI improvement, or hardware support
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What problem does this feature solve for Windows optimization or troubleshooting?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the expected UI, Windows API / registry mechanism, and how it can be safely rolled back.
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety & Reversibility Check
+      options:
+        - label: This feature changes system settings and should support WriteTxn backup + one-click restore
+        - label: This feature is read-only / advisory

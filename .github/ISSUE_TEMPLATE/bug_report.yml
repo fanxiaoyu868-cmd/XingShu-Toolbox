@@ -1,0 +1,61 @@
+name: Bug Report
+description: Report a bug, crash, UI glitch, or rollback issue in XingShu Toolbox
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue! Please check existing issues first and provide reproducible details.
+  - type: input
+    id: version
+    attributes:
+      label: Toolbox Version
+      description: Output of `python main.py --version` or the title bar version
+      placeholder: e.g. v2.2.0 (source / onedir / onefile)
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows Version & Hardware
+      description: Windows build, CPU, and GPU model
+      placeholder: e.g. Windows 11 24H2 / Ryzen 7 7800X3D / RTX 4070
+    validations:
+      required: true
+  - type: dropdown
+    id: page
+    attributes:
+      label: Affected Page / Module
+      options:
+        - 首页总览 (dashboard)
+        - 显卡与游戏 (dlss / gpu / color)
+        - 电源与调度 (power / corex / sched)
+        - 网络加速 (network)
+        - 系统与去臃肿 (tweaks / services)
+        - 清理与大文件 (cleanup)
+        - 设置与装机 (settings)
+        - 无头 CLI / 打包构建
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open page '...'
+        2. Click '...'
+        3. Observe error '...'
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics (Optional)
+      description: Paste output from `python main.py --doctor --json` or relevant log lines (no personal info).

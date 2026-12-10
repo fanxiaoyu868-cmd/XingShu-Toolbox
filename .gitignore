@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+
+# PyInstaller 构建产物（构建时使用 OS 临时目录，不入库）
+build/
+dist/
+
+# 打包/交付的可执行文件（单独交付，不入库）
+*.exe
+
+# 编辑器 / OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
+
+# 私钥/凭证文件：签发私钥库外自持，绝不入库（上线前全检 F-005，预防性加固）
+*.pem
+*.key
+*.pfx
+*.p12
+*.env
+
+# 本地开发配置与临时环境
+.workbuddy/
+.local-config/
+
+# 门禁戳（ISS-198）：本机「这套门禁在这个 commit + 这棵树上跑绿过」的证据，
+# 不入库 —— 它是本机事实，跨 clone 携带反而会变成假的绿。
+.gate-stamp.json

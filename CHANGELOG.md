@@ -1,0 +1,31 @@
+# Changelog
+
+All notable releases and engineering milestones of **星枢工具箱 (XingShu Toolbox)** are documented here.
+
+## [2.2.0] - 2026-12-10 (Open-Source Milestone & UX Workbench Overhaul)
+
+### Highlights & Architecture
+- **Minimalist 3-Group 7-Page Navigation**: Consolidated legacy fragmented pages into 3 cohesive groups (`总览`, `硬件加速`, `系统维护`) with workbench tabs and automatic migration of legacy user favorites.
+- **Open-Source Release Preparation**:
+  - Adopted **GNU GPL-3.0** (`LICENSE`) and added `THIRD_PARTY_NOTICES.md`, `SECURITY.md`, `CONTRIBUTING.md`, `pyproject.toml`, `requirements-dev.txt`, and GitHub Actions CI + Issue Templates.
+  - Removed commercial licensing stubs (`core/license/`) and refactored `core/integrity.py` + `tools/gen_integrity.py` for open-source core module verification.
+  - Added transparent package-alias loading (`main.py`, `tests/_env_guard.py`, `tests/run_all.py`, `build.spec`, `tools/build.py`) so cloning into any repository folder name (e.g. `XingShu-Toolbox/`) runs tests and PyInstaller builds out of the box.
+
+### New Features & UI Improvements
+- **Visual Polish**: Redesigned 258px sidebar with `#NavBrandCard`, `#NavSearch` (`Ctrl+K`), crisp `1.5px`/`2px` borders, snapped `#Indicator`, `FlowLayout`, animated `ToggleSwitch`, `EmptyStateWidget`, and persistent `_RebootBanner` queue for reboot-pending tweaks.
+- **Debloat Center** (`modules/tweaks/ui/tab_debloat.py`): Curated safe presets (`极简性能档` / `纯净日常档`) with search/category filtering and atomic apply/restore.
+- **Startup & Context-Menu Manager** (`modules/tweaks/startup.py`): Unified Run keys, Startup folders, Scheduled Tasks, Explorer `ContextMenuHandlers`, and missing-target health hints.
+- **C: Drive Large-File Analyzer** (`modules/cleanup/space_tab.py`): Non-blocking tree/file scanner with `EmptyStateWidget` onboarding, junction guards, and Trash/Explorer integration.
+- **WinGet Essential Runtimes** (`modules/settings/winget_apps.py`): One-click batch installation for common runtimes (VC++ Redist, .NET, DirectX, 7-Zip, etc.) plus silent-mode detection.
+- **CoreX Wizard & Jitter Probe** (`modules/corex/panel.py`): Scenario wizards (`FPS 竞技` / `3A 单机` / `直播录制`) and lightweight frame-jitter probes.
+
+## [2.0.0] - 2026-12-07
+
+- Rebranded to **星枢工具箱 (XingShu Toolbox)**.
+- Split 4 monolithic panels into maintainable mixins (`<=350` lines per file) and eliminated 61 silent `except` blocks.
+- Added Fluent-inspired collapsible responsive sidebar, tweak search debounce & filtering, Hosts conflict preview, MSI interrupt advisory, and full parameter fallback across 8 curated `.pow` power plans.
+
+## [1.2.x] - Early Evolution Milestones
+
+- **v1.2.52–v1.2.106**: Introduced declarative F1 page registry (`NAV_LAYOUT`), F2 transactional backup/rollback (`WriteTxn`), F6 read-only CLI (`--integrity`, `--doctor`, `--rollback-report`, `--status`), NvAPI DRS native engine (`modules/gpu/nvdrs`), CoreX reserved-domain scheduler, and automated UI geometry / contract gates.
+- **v1.2.0–v1.2.51**: Core Windows tweaks, DLSS DLL manager, power plan drift lock, HypoMux proxy/network tuning, multi-GPU monitoring, sandboxed test isolation (`_env_guard.py`).
