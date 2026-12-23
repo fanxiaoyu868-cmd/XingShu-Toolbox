@@ -32,7 +32,7 @@ from unittest import mock
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # chudong_toolbox/
 PARENT = os.path.dirname(REPO)                                       # sys.path 里的那一层
-assert os.path.basename(REPO) == "chudong_toolbox" and os.path.isabs(PARENT), (REPO, PARENT)
+assert os.path.isfile(os.path.join(REPO, "__init__.py")) and os.path.isabs(PARENT), (REPO, PARENT)
 
 sys.path.insert(0, PARENT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -137,8 +137,19 @@ class TestSelftestExitsWithoutStdio(unittest.TestCase):
     # 父目录经**环境变量**传入：把含反斜杠的中文路径 .format() 进子进程源码里，
     # 转义层数一多就会拼出一条语法错误的字符串（本仓踩过多次，宁可不玩字符串模板）。
     CHILD = r'''
-import os, sys
-sys.path.insert(0, os.environ["JIN_TEST_PARENT"])
+import importlib.util, os, sys
+repo = os.environ["JIN_TEST_REPO"]
+if os.path.basename(repo) == "chudong_toolbox":
+    sys.path.insert(0, os.environ["JIN_TEST_PARENT"])
+else:
+    spec = importlib.util.spec_from_file_location(
+        "chudong_toolbox",
+        os.path.join(repo, "__init__.py"),
+        submodule_search_locations=[repo],
+    )
+    pkg = importlib.util.module_from_spec(spec)
+    sys.modules["chudong_toolbox"] = pkg
+    spec.loader.exec_module(pkg)
 sys.stdout = None
 sys.stderr = None
 from PySide6.QtWidgets import QApplication
@@ -155,6 +166,7 @@ sys.exit(app.exec())
         env = dict(os.environ)
         env["QT_QPA_PLATFORM"] = "offscreen"
         env["JIN_TEST_PARENT"] = PARENT
+        env["JIN_TEST_REPO"] = REPO
         t0 = time.perf_counter()
         try:
             r = subprocess.run([sys.executable, "-c", self.CHILD], env=env,

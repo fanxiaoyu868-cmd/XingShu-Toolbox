@@ -103,7 +103,7 @@ class TestDiagnosticsLines(unittest.TestCase):
 
 class TestPanelWiring(unittest.TestCase):
     def _segment(self, fn: str) -> str:
-        root = os.path.join(BASE, "chudong_toolbox", "modules", "network")
+        root = os.path.join(_env_guard.REPO_DIR, "modules", "network")
         src = "\n".join(
             open(os.path.join(root, f), encoding="utf-8").read()
             for f in ("panel.py", "panel_tabs_ops.py", "panel_stack_ops.py")

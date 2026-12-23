@@ -39,7 +39,7 @@ import _env_guard  # noqa: E402,F401
 from chudong_toolbox.modules.sched import engine as se  # noqa: E402
 
 PID = 4321
-ENGINE_PY = os.path.join(BASE, "chudong_toolbox", "modules", "sched", "engine.py")
+ENGINE_PY = os.path.join(_env_guard.REPO_DIR, "modules", "sched", "engine.py")
 
 
 def _text(path: str) -> str:

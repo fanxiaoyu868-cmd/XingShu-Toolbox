@@ -68,6 +68,8 @@ os.environ["CHUDONG_NO_CONFIG_FLUSH"] = "1"
 
 # 注册包名别名：支持任意目录名克隆（如 git clone .../XingShu-Toolbox），无需强迫目录叫 chudong_toolbox
 _REPO_DIR = Path(os.path.abspath(__file__)).parent.parent
+REPO_PATH = _REPO_DIR
+REPO_DIR = str(_REPO_DIR)
 if _REPO_DIR.name != "chudong_toolbox":
     import importlib.util as _importlib_util
 
@@ -80,6 +82,35 @@ if _REPO_DIR.name != "chudong_toolbox":
         _pkg = _importlib_util.module_from_spec(_spec)
         sys.modules["chudong_toolbox"] = _pkg
         _spec.loader.exec_module(_pkg)
+    import atexit as _atexit
+    import subprocess as _subprocess
+
+    _alias_parent = os.path.join(tempfile.gettempdir(), f"xingshu_ut_pkg_{os.getpid()}")
+    _alias_pkg = os.path.join(_alias_parent, "chudong_toolbox")
+    if not os.path.exists(_alias_pkg):
+        os.makedirs(_alias_parent, exist_ok=True)
+        if os.name == "nt":
+            _subprocess.run(["cmd", "/c", "mklink", "/J", _alias_pkg, REPO_DIR],
+                            check=True, capture_output=True)
+        else:
+            os.symlink(REPO_DIR, _alias_pkg)
+
+        def _cleanup_pkg_alias(_p=_alias_pkg, _d=_alias_parent) -> None:
+            try:
+                if os.path.exists(_p):
+                    if os.name == "nt":
+                        _subprocess.run(["cmd", "/c", "rmdir", _p], capture_output=True)
+                    else:
+                        os.unlink(_p)
+                if os.path.isdir(_d):
+                    os.rmdir(_d)
+            except OSError:
+                return
+
+        _atexit.register(_cleanup_pkg_alias)
+    _prev_pp = os.environ.get("PYTHONPATH", "")
+    if _alias_parent not in _prev_pp.split(os.pathsep):
+        os.environ["PYTHONPATH"] = f"{_alias_parent}{os.pathsep}{_prev_pp}" if _prev_pp else _alias_parent
 
 # 一期分层（2026-10-07）接线：lifecycle/cli 对业务实现的取用走
 # `core.framework.hooks` 注册表，生产环境由 main.py 登记；测试进程统一在这里

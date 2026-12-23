@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _env_guard  # noqa: E402,F401
 
-REPO = os.path.join(BASE, "chudong_toolbox")
+REPO = _env_guard.REPO_DIR
 
 
 def _load_maker():

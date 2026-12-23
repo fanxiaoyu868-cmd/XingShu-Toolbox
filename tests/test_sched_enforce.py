@@ -422,7 +422,7 @@ class TestUnattendedPriorityGuard(EnforceCase):
         面板的「应用」是用户当面点的（管理员 + 二次确认），把它一起禁掉就是
         拿安全当理由削功能 —— 与 `PROTECTED` 那条"只管无人看管路径"同一个边界。
         """
-        root = os.path.join(BASE, "chudong_toolbox", "modules", "sched")
+        root = os.path.join(_env_guard.REPO_DIR, "modules", "sched")
         with open(os.path.join(root, "engine.py"), encoding="utf-8") as fh:
             eng = fh.read()
         with open(os.path.join(root, "panel.py"), encoding="utf-8") as fh:

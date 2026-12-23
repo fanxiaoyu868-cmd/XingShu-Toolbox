@@ -38,7 +38,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _env_guard  # noqa: E402,F401  必须早于任何 chudong_toolbox 导入
 
-PANEL_PY = os.path.join(BASE, "chudong_toolbox", "modules", "corex", "panel.py")
+PANEL_PY = os.path.join(_env_guard.REPO_DIR, "modules", "corex", "panel.py")
 
 #: 本页面板上应有的按钮全集（判据的分母要**点名**，不写"≥N"）
 BUTTONS = ("竞技 FPS 低延迟向导", "3A 单机稳帧向导", "直播 / 多开隔离向导",

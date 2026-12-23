@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _env_guard  # noqa: E402,F401  必须早于任何 chudong_toolbox 导入
 
 _SPEC = importlib.util.spec_from_file_location(
-    "jin_build_tools", os.path.join(BASE, "chudong_toolbox", "tools", "build.py"))
+    "jin_build_tools", os.path.join(_env_guard.REPO_DIR, "tools", "build.py"))
 build = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(build)
 

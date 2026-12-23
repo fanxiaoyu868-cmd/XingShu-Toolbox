@@ -48,7 +48,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent                       # 仓库根即包目录 chudong_toolbox/
-PKG_ROOT = REPO.name                     # "chudong_toolbox"
+PKG_ROOT = "chudong_toolbox"            # 冻结产物内的包名固定为 chudong_toolbox
 CLI = REPO / "core" / "framework" / "cli.py"
 SPEC = REPO / "build.spec"
 REGISTRY = REPO / "core" / "framework" / "registry.py"

@@ -40,7 +40,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import _env_guard  # noqa: E402,F401  必须早于任何 chudong_toolbox 导入
 
-REPO = Path(BASE) / "chudong_toolbox"
+REPO = _env_guard.REPO_PATH
 
 #: 被本判据**点名允许**留在样式表里的次级强调色（ISS-162 的现状清单）
 SECONDARY_ACCENTS = ("#5b78ff", "#5a7bff")

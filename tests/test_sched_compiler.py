@@ -140,7 +140,7 @@ class TestCatalog(unittest.TestCase):
         files = ['engine.py', 'threads.py']
         called = set()
         for name in files:
-            path = os.path.join(BASE, 'chudong_toolbox', 'modules', 'sched', name)
+            path = os.path.join(_env_guard.REPO_DIR, 'modules', 'sched', name)
             with open(path, encoding='utf-8') as fh:
                 tree = ast.parse(fh.read())
             for node in ast.walk(tree):

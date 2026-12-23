@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _env_guard  # noqa: E402,F401  必须早于任何 chudong_toolbox 导入
 
-PANEL = os.path.join(BASE, "chudong_toolbox", "modules", "tweaks", "panel.py")
+PANEL = os.path.join(_env_guard.REPO_DIR, "modules", "tweaks", "panel.py")
 #: 三个专家标签。「后台与遥测」是 ISS-196（2026-10-22）把后台页并入系统优化时
 #: 新增的标签，同时被归为专家级 —— 本集合此前停在 2 项，于是全量 7 个标签时
 #: 这条判据报「5 != 4」。分母写死在被测面之外（不许从 TAB_ORDER 现算）。
@@ -105,7 +105,7 @@ class TestHomepageWiring(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        panel = os.path.join(BASE, "chudong_toolbox", "modules", "dashboard", "panel.py")
+        panel = os.path.join(_env_guard.REPO_DIR, "modules", "dashboard", "panel.py")
         with open(panel, encoding="utf-8") as fh:
             cls.tree = ast.parse(fh.read())
 

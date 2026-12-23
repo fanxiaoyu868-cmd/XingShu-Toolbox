@@ -159,7 +159,7 @@ class TestStartupWiring(unittest.TestCase):
     def test_bootstrap_calls_the_prune_behind_a_config_gate(self):
         import ast
 
-        path = os.path.join(BASE, "chudong_toolbox", "core", "framework",
+        path = os.path.join(_env_guard.REPO_DIR, "core", "framework",
                             "bootstrap.py")
         with open(path, encoding="utf-8") as fh:
             tree = ast.parse(fh.read())

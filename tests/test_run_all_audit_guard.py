@@ -163,7 +163,7 @@ class TestAuditStateReader(unittest.TestCase):
 class TestPremiseStillHolds(unittest.TestCase):
     """整条判据的前提：玩家变更时间线**只追加**。前提塌了，判据就得跟着改。"""
 
-    ENGINE = (Path(BASE) / "chudong_toolbox" / "modules" / "audit" / "engine.py")
+    ENGINE = (_env_guard.REPO_PATH / "modules" / "audit" / "engine.py")
 
     def test_audit_engine_has_no_destructive_path(self):
         tree = ast.parse(self.ENGINE.read_text(encoding="utf-8"))

@@ -50,7 +50,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import _env_guard  # noqa: E402,F401  必须早于任何 chudong_toolbox 导入
 
-REPO = Path(BASE) / "chudong_toolbox"
+REPO = _env_guard.REPO_PATH
 
 #: (模块路径, 模块内私有别名) —— 五处使用点，全部必须指向 core/fsutil 那一份。
 SITES = (

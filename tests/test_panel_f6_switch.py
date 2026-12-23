@@ -41,9 +41,9 @@ def _segment(module_file: str, fn: str) -> str:
     return src.split(f"def {fn}")[1].split("\n    def ")[0]
 
 
-POWER_PANEL = os.path.join(BASE, "chudong_toolbox", "modules", "power", "panel.py")
-SERVICES_PANEL = os.path.join(BASE, "chudong_toolbox", "modules", "services", "panel.py")
-NETWORK_PANEL = os.path.join(BASE, "chudong_toolbox", "modules", "network", "panel.py")
+POWER_PANEL = os.path.join(_env_guard.REPO_DIR, "modules", "power", "panel.py")
+SERVICES_PANEL = os.path.join(_env_guard.REPO_DIR, "modules", "services", "panel.py")
+NETWORK_PANEL = os.path.join(_env_guard.REPO_DIR, "modules", "network", "panel.py")
 
 
 class TestStaticSwitch(unittest.TestCase):

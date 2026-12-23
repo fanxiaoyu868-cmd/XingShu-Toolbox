@@ -167,7 +167,7 @@ class TestNetTile(unittest.TestCase):
 
 class TestPanelWiring(unittest.TestCase):
     def _segment(self, fn: str) -> str:
-        root = os.path.join(BASE, "chudong_toolbox", "modules", "dashboard")
+        root = os.path.join(_env_guard.REPO_DIR, "modules", "dashboard")
         src = "\n".join(
             open(os.path.join(root, f), encoding="utf-8").read()
             for f in ("panel.py", "sections_monitor.py", "sections_ab.py", "sections_gs_ui.py", "sections_gs_ops.py")

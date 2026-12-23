@@ -39,7 +39,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import _env_guard  # noqa: E402,F401  必须早于任何 chudong_toolbox 导入
 
-REPO = Path(BASE) / "chudong_toolbox"
+REPO = _env_guard.REPO_PATH
 PANEL_REL = Path("modules") / "settings" / "panel.py"
 CFG_REL = Path("core") / "config.py"
 

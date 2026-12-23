@@ -324,7 +324,7 @@ class TestHypomuxResidue(unittest.TestCase):
         `restore_runtime_state(restore_sched=None)` 时它当场假红，我据此发现口径得改）。
         现在断的是：入口恰好调一次、带 `restore_sched` 关键字、值取自那个旗。
         """
-        app_path = os.path.join(BASE, "chudong_toolbox", "core", "app.py")
+        app_path = os.path.join(_env_guard.REPO_DIR, "core", "app.py")
         with open(app_path, encoding="utf-8") as fh:
             tree = ast.parse(fh.read())
         slots = [n for n in ast.walk(tree)
@@ -366,7 +366,7 @@ class TestHypomuxResidue(unittest.TestCase):
         """
         from chudong_toolbox.modules.tweaks import restore_all as ra
 
-        path = os.path.join(BASE, "chudong_toolbox", "modules", "tweaks", "restore_all.py")
+        path = os.path.join(_env_guard.REPO_DIR, "modules", "tweaks", "restore_all.py")
         with open(path, encoding="utf-8") as fh:
             src = fh.read()
         self.assertIn("restore_all_sessions", src)
@@ -612,7 +612,7 @@ class TestRestoreAllNoopField(unittest.TestCase):
         """
         import ast
 
-        path = os.path.join(BASE, "chudong_toolbox", "modules", "tweaks", "restore_all.py")
+        path = os.path.join(_env_guard.REPO_DIR, "modules", "tweaks", "restore_all.py")
         with open(path, encoding="utf-8") as fh:
             src = fh.read()
         tree = ast.parse(src)

@@ -27,7 +27,7 @@ import _env_guard  # noqa: E402,F401  必须早于任何 chudong_toolbox 导入
 from chudong_toolbox.modules.settings.usecases import general_view as gv  # noqa: E402
 
 _MOD = "chudong_toolbox.modules.settings.usecases.general_view"
-_PANEL = os.path.join(BASE, "chudong_toolbox", "modules", "settings", "panel.py")
+_PANEL = os.path.join(_env_guard.REPO_DIR, "modules", "settings", "panel.py")
 
 
 class TestNoQt(unittest.TestCase):
@@ -45,7 +45,7 @@ class TestNoQt(unittest.TestCase):
 
     def test_no_qt_import_nodes(self):
         """按**导入节点**判（而不是扫字样）——docstring 里写"不 import PySide6"是合法的。"""
-        path = os.path.join(BASE, "chudong_toolbox", "modules", "settings",
+        path = os.path.join(_env_guard.REPO_DIR, "modules", "settings",
                             "usecases", "general_view.py")
         tree = ast.parse(open(path, encoding="utf-8").read())
         banned = {"PySide6", "shiboken6"}

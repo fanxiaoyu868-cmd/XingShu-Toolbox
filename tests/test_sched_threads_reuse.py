@@ -46,9 +46,9 @@ PID = 4321
 TID = 16372
 PSTART = 134364490649047000
 TSTART = 134364490649047198     # 比进程晚 0.003 毫秒（本机实测主线程就是这个量级）
-THREADS_PY = os.path.join(BASE, "chudong_toolbox", "modules", "sched", "threads.py")
-ENGINE_PY = os.path.join(BASE, "chudong_toolbox", "modules", "sched", "engine.py")
-ENFORCE_PY = os.path.join(BASE, "chudong_toolbox", "modules", "sched", "enforce.py")
+THREADS_PY = os.path.join(_env_guard.REPO_DIR, "modules", "sched", "threads.py")
+ENGINE_PY = os.path.join(_env_guard.REPO_DIR, "modules", "sched", "engine.py")
+ENFORCE_PY = os.path.join(_env_guard.REPO_DIR, "modules", "sched", "enforce.py")
 
 TOPO = [{"logical": 3, "group": 0, "core": 1, "cpu_set_id": 259, "efficiency": 0},
         {"logical": 4, "group": 0, "core": 2, "cpu_set_id": 260, "efficiency": 0}]

@@ -25,7 +25,7 @@ import _env_guard  # noqa: E402,F401  必须早于任何项目导入（ISS-038�
 from chudong_toolbox.core import config as cfg_mod  # noqa: E402
 from chudong_toolbox.core import jsonstore  # noqa: E402
 
-CONFIG_PY = os.path.join(BASE, "chudong_toolbox", "core", "config.py")
+CONFIG_PY = os.path.join(_env_guard.REPO_DIR, "core", "config.py")
 
 
 def read_bytes(path: str) -> bytes:

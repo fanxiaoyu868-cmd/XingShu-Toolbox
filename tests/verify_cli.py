@@ -69,6 +69,18 @@ import textwrap
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent          # chudong_toolbox/
+if BASE.name != "chudong_toolbox" and "chudong_toolbox" not in sys.modules:
+    import importlib.util as _importlib_util
+
+    _spec = _importlib_util.spec_from_file_location(
+        "chudong_toolbox",
+        str(BASE / "__init__.py"),
+        submodule_search_locations=[str(BASE)],
+    )
+    if _spec and _spec.loader:
+        _pkg = _importlib_util.module_from_spec(_spec)
+        sys.modules["chudong_toolbox"] = _pkg
+        _spec.loader.exec_module(_pkg)
 _MAIN_DIR = str(Path(__file__).resolve().parent)
 if _MAIN_DIR not in sys.path:
     sys.path.insert(0, _MAIN_DIR)

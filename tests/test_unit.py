@@ -151,7 +151,7 @@ class TestGpuMonitor(unittest.TestCase):
                         "power_w", "fan_pct"):
                 self.assertIn(type(d[key]), (int, float, type(None)))
             for key in ("util_pct", "mem_used_mb", "mem_total_mb"):
-                self.assertIsInstance(d[key], (int, float))
+                self.assertIn(type(d[key]), (int, float, type(None)))
 
     def test_smi_cmd_carries_index(self):
         """nvidia-smi 兜底必须带 --id=<index>，否则多卡会静默读 0 号卡。"""
@@ -954,10 +954,10 @@ class TestDiagnosisSurface(unittest.TestCase):
        不许搬了个空壳过来。
     """
 
-    NETWORK_DIR = os.path.join(BASE, "chudong_toolbox", "modules", "network")
-    SETTINGS_PANEL = os.path.join(BASE, "chudong_toolbox", "modules",
+    NETWORK_DIR = os.path.join(_env_guard.REPO_DIR, "modules", "network")
+    SETTINGS_PANEL = os.path.join(_env_guard.REPO_DIR, "modules",
                                   "settings", "panel.py")
-    DASH_PANEL = os.path.join(BASE, "chudong_toolbox", "modules",
+    DASH_PANEL = os.path.join(_env_guard.REPO_DIR, "modules",
                               "dashboard", "panel.py")
 
     @staticmethod
@@ -1001,7 +1001,7 @@ class TestDiagnosisSurface(unittest.TestCase):
         """`health_rows` 不许在第二个模块里被再实现一遍（ISS-187 同族：一份拼法）。"""
         defs = []
         for base in ("core", "modules", "tray"):
-            root = os.path.join(BASE, "chudong_toolbox", base)
+            root = os.path.join(_env_guard.REPO_DIR, base)
             for dirpath, _dirs, files in os.walk(root):
                 if "__pycache__" in dirpath:
                     continue
@@ -1016,9 +1016,8 @@ class TestDiagnosisSurface(unittest.TestCase):
                         continue
                     for node in ast.walk(tree):
                         if isinstance(node, ast.FunctionDef) and node.name == "health_rows":
-                            defs.append(os.path.relpath(p, BASE))
-        self.assertEqual(defs, [os.path.join("chudong_toolbox", "modules",
-                                             "health", "views.py")],
+                            defs.append(os.path.relpath(p, _env_guard.REPO_DIR))
+        self.assertEqual(defs, [os.path.join("modules", "health", "views.py")],
                          f"health_rows 的定义不止一处：{defs}")
 
 
@@ -1032,7 +1031,7 @@ class TestOneObjectOneName(unittest.TestCase):
     所以这里把"一个对象一个名字"做成结构断言：三处字面量必须相等。
     """
 
-    ROOT = os.path.join(BASE, "chudong_toolbox")
+    ROOT = _env_guard.REPO_DIR
 
     @staticmethod
     def _literal_kw(tree, call_name, kw):

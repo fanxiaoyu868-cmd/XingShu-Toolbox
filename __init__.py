@@ -1,8 +1,7 @@
 """星枢工具箱 (XingShu Toolbox / chudong_toolbox).
 
-A lightweight, multi-function game-optimization toolbox built with PySide6.
-A lightweight, modular Windows system & gaming optimization toolbox built with PySide6.
-performance, footprint and completing the previously missing/weak modules.
+A lightweight, modular, reversible Windows system & gaming optimization toolbox
+built with PySide6.
 
 Architecture overview
 ---------------------

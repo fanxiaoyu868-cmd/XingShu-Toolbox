@@ -14,9 +14,21 @@ sys.path.insert(0, BASE)
 # 按文件路径加载 core/log.py：绕开 Qt，但**模块名必须是完整点号名**——
 # log.py 自 ISS-056 起 `from .paths import local_appdata`，叫 "jinlog" 这种
 # 无包名的话相对导入会 ImportError（attempted relative import with no known parent package）。
+_REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if os.path.basename(_REPO_DIR) != "chudong_toolbox" and "chudong_toolbox" not in sys.modules:
+    _pkg_spec = importlib.util.spec_from_file_location(
+        "chudong_toolbox",
+        os.path.join(_REPO_DIR, "__init__.py"),
+        submodule_search_locations=[_REPO_DIR],
+    )
+    if _pkg_spec and _pkg_spec.loader:
+        _pkg = importlib.util.module_from_spec(_pkg_spec)
+        sys.modules["chudong_toolbox"] = _pkg
+        _pkg_spec.loader.exec_module(_pkg)
+_LOG_PY = os.path.join(_REPO_DIR, "core", "log.py")
 spec = importlib.util.spec_from_file_location(
     "chudong_toolbox.core.log",
-    os.path.join(BASE, "chudong_toolbox", "core", "log.py")
+    _LOG_PY,
 )
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)

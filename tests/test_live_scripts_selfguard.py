@@ -46,7 +46,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import _env_guard  # noqa: E402,F401  必须早于任何 chudong_toolbox 导入
 
-TESTS = Path(BASE) / "chudong_toolbox" / "tests"
+TESTS = _env_guard.REPO_PATH / "tests"
 RUN_ALL = TESTS / "run_all.py"
 
 #: 唯一被允许不装护栏的名单成员（只读），由 ④ 那把反向锁盯着。

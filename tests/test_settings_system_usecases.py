@@ -150,7 +150,7 @@ class TestExportPrecheck(unittest.TestCase):
 
 class TestPanelWiring(unittest.TestCase):
     def _segment(self, fn: str) -> str:
-        root = os.path.join(BASE, "chudong_toolbox", "modules", "settings")
+        root = os.path.join(_env_guard.REPO_DIR, "modules", "settings")
         src = "\n".join(
             open(os.path.join(root, f), encoding="utf-8").read()
             for f in ("panel.py", "ui_extra.py", "ui_sections.py", "ui_actions.py")
@@ -170,8 +170,8 @@ class TestPanelWiring(unittest.TestCase):
 
     def test_health_moved_to_dashboard_and_uses_views(self):
         """合并的两端都要有判据：设置页**不再自己渲染**，首页**走 health.views**。"""
-        root = os.path.join(BASE, "chudong_toolbox", "modules", "settings")
-        dash = os.path.join(BASE, "chudong_toolbox", "modules", "dashboard", "panel.py")
+        root = os.path.join(_env_guard.REPO_DIR, "modules", "settings")
+        dash = os.path.join(_env_guard.REPO_DIR, "modules", "dashboard", "panel.py")
         s_src = "\n".join(
             open(os.path.join(root, f), encoding="utf-8").read()
             for f in ("panel.py", "ui_extra.py", "ui_sections.py", "ui_actions.py")

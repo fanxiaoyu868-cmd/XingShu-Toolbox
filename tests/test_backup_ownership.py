@@ -101,7 +101,7 @@ class TestTableShape(unittest.TestCase):
         for path in BO.OWNERS:
             self.assertFalse(os.path.isabs(path), path)
             self.assertTrue(path.endswith(".py"), path)
-            self.assertTrue(os.path.isfile(os.path.join(repo, "chudong_toolbox", path)),
+            self.assertTrue(os.path.isfile(os.path.join(_env_guard.REPO_DIR, path)),
                             f"表里的出处不存在：{path}")
 
     def test_keys_are_sorted_and_deduped_within_a_module(self):

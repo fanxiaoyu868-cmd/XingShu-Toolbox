@@ -439,7 +439,7 @@ class TestRegistryStructure(unittest.TestCase):
     def test_every_page_declares_real_module_and_class(self):
         """module/cls 不能写错到运行时才炸——但**不许 import 面板**（那会连带拉进
         PySide6 并破坏懒加载），所以用 AST 在源码里找类定义。"""
-        base = REPO.parent / "chudong_toolbox"
+        base = REPO
         for page in descriptors():
             rel = page.module.lstrip(".")
             self.assertTrue(rel.startswith("modules."), f"{page.title}: {rel}")

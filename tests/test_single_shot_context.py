@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _env_guard  # noqa: E402,F401  必须早于任何 chudong_toolbox 导入
 
-REPO = Path(BASE) / "chudong_toolbox"
+REPO = _env_guard.REPO_PATH
 PRODUCT_DIRS = ("core", "modules", "tray")
 
 

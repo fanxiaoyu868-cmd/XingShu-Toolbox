@@ -119,7 +119,7 @@ class TestSchedulerAcceptance(unittest.TestCase):
         反过来验证：源码里不得出现 schtasks / TaskScheduler 的**写入**调用。
         """
         src = ""
-        root = os.path.join(BASE, "chudong_toolbox", "modules", "scheduler")
+        root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "modules", "scheduler")
         for fn in os.listdir(root):
             if fn.endswith(".py"):
                 with open(os.path.join(root, fn), encoding="utf-8") as f:

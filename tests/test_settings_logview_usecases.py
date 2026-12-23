@@ -93,7 +93,7 @@ class TestPathText(unittest.TestCase):
 
 class TestPanelWiring(unittest.TestCase):
     def _panel_src(self) -> str:
-        root = os.path.join(BASE, "chudong_toolbox", "modules", "settings")
+        root = os.path.join(_env_guard.REPO_DIR, "modules", "settings")
         parts = []
         for fn in ("panel.py", "ui_extra.py"):
             with open(os.path.join(root, fn), encoding="utf-8") as fh:

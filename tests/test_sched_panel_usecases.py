@@ -131,7 +131,7 @@ class TestTrackedNotes(unittest.TestCase):
 
 class TestPanelWiring(unittest.TestCase):
     def _segment(self, fn: str) -> str:
-        p = os.path.join(BASE, "chudong_toolbox", "modules", "sched", "panel.py")
+        p = os.path.join(_env_guard.REPO_DIR, "modules", "sched", "panel.py")
         with open(p, encoding="utf-8") as fh:
             src = fh.read()
         return src.split(f"def {fn}")[1].split("\n    def ")[0]

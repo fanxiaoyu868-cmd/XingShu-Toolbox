@@ -221,7 +221,7 @@ class TestPlanApply(unittest.TestCase):
 
 class TestPanelWiring(unittest.TestCase):
     def _segment(self, fn: str) -> str:
-        root = os.path.join(BASE, "chudong_toolbox", "modules", "power")
+        root = os.path.join(_env_guard.REPO_DIR, "modules", "power")
         src = "\n".join(
             open(os.path.join(root, f), encoding="utf-8").read()
             for f in ("panel.py", "panel_tuning.py", "panel_plans.py")

@@ -35,7 +35,7 @@ import _env_guard  # noqa: E402,F401  必须早于任何 chudong_toolbox 导入
 from chudong_toolbox.core.cpu_mask import logicals_to_mask  # noqa: E402
 from chudong_toolbox.modules.sched import engine, reserve  # noqa: E402
 
-RESERVE_PY = os.path.join(BASE, "chudong_toolbox", "modules", "sched", "reserve.py")
+RESERVE_PY = os.path.join(_env_guard.REPO_DIR, "modules", "sched", "reserve.py")
 
 #: 合成拓扑：单组 8 个逻辑处理器（0-7）
 UNIVERSE = list(range(8))
@@ -646,7 +646,7 @@ class TestNoSecondImplementation(unittest.TestCase):
         迟早会有人写第二份解析（然后两份开始互相矛盾，ISS-150/156/166 那一族）。
         扫描本身也当分母用：`where` 为空说明根目录走错了，断言照样红 —— 不会静默放行。
         """
-        roots = os.path.join(BASE, "chudong_toolbox")
+        roots = _env_guard.REPO_DIR
         defs = {"proc_state_key": [], "key_pid": []}
         for dirpath, dirnames, filenames in os.walk(roots):
             dirnames[:] = [d for d in dirnames if d != "__pycache__"]
@@ -676,7 +676,7 @@ class TestNoSecondImplementation(unittest.TestCase):
         """`LANDING` 说的 API 必须是 engine 里真的在调的那一个，且已在能力表登记。"""
         from chudong_toolbox.modules.sched import intents
         self.assertIn(reserve.LANDING, intents.EXECUTED_LANDINGS)
-        with open(os.path.join(BASE, "chudong_toolbox", "modules", "sched", "engine.py"),
+        with open(os.path.join(_env_guard.REPO_DIR, "modules", "sched", "engine.py"),
                   encoding="utf-8") as fh:
             src = fh.read().lower()
         self.assertTrue(reserve.LANDING in src,
@@ -713,13 +713,13 @@ class TestAutoPathsStayClean(unittest.TestCase):
         return hits
 
     def test_sched_内部自动路径不引用保留域(self):
-        root = os.path.join(BASE, "chudong_toolbox", "modules", "sched")
+        root = os.path.join(_env_guard.REPO_DIR, "modules", "sched")
         for name in self._WATCH:
             self.assertEqual(self._refs(os.path.join(root, name)), [],
                              f"{name} 引用了 reserve：保留域不进无人看管路径")
 
     def test_场景档与游戏会话不引用保留域(self):
-        root = os.path.join(BASE, "chudong_toolbox")
+        root = _env_guard.REPO_DIR
         for rel in self._OTHERS:
             self.assertEqual(self._refs(os.path.join(root, rel)), [],
                              f"{rel} 引用了 reserve")
@@ -742,8 +742,7 @@ class TestAutoPathsStayClean(unittest.TestCase):
         # 反向对照：不该有引用的文件必须真的扫不到，否则"红"没有信息量
         self.assertEqual(self._refs(RESERVE_PY), [],
                          "reserve 自己被算成了引用者 ⇒ 扫描口径过头")
-        self.assertEqual(self._refs(os.path.join(
-            BASE, "chudong_toolbox", "no_such_file.py")), [])
+        self.assertEqual(self._refs(os.path.join(_env_guard.REPO_DIR, "no_such_file.py")), [])
 
 
 class TestStoreShape(Case):

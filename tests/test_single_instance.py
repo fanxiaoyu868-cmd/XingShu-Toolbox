@@ -71,7 +71,7 @@ class TestAcquire(unittest.TestCase):
 class TestWiring(unittest.TestCase):
     def test_cli_dispatch_precedes_acquire(self):
         """静态核对：只读命令不能被单实例挡住（dispatch 必须在 acquire 之前）。"""
-        with open(os.path.join(BASE, "chudong_toolbox", "core", "framework",
+        with open(os.path.join(_env_guard.REPO_DIR, "core", "framework",
                                "bootstrap.py"), encoding="utf-8") as fh:
             src = fh.read()
         seg = src.split("def run(")[1]

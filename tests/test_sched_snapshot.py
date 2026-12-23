@@ -644,8 +644,8 @@ class TestSingleCaliberAcrossCallSites(unittest.TestCase):
     def test_apply_restore_and_exit_targets_all_call_it(self):
         here = os.path.dirname(os.path.abspath(__file__))
         root = os.path.abspath(os.path.join(here, "..", ".."))
-        eng = os.path.join(root, "chudong_toolbox", "modules", "sched", "engine.py")
-        enf = os.path.join(root, "chudong_toolbox", "modules", "sched", "enforce.py")
+        eng = os.path.join(_env_guard.REPO_DIR, "modules", "sched", "engine.py")
+        enf = os.path.join(_env_guard.REPO_DIR, "modules", "sched", "enforce.py")
         self.assertTrue(self._calls_in(eng, "apply", "snapshot_is_stale"),
                         "engine.apply 不再判陈旧 ⇒ pid 复用时会把死者的原值当成新实例的原值")
         self.assertTrue(self._calls_in(eng, "restore", "snapshot_is_stale"),
@@ -660,7 +660,7 @@ class TestSingleCaliberAcrossCallSites(unittest.TestCase):
         root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                             "..", ".."))
         hits = []
-        for dirpath, dirnames, filenames in os.walk(os.path.join(root, "chudong_toolbox")):
+        for dirpath, dirnames, filenames in os.walk(_env_guard.REPO_DIR):
             dirnames[:] = [d for d in dirnames if d != "__pycache__"]
             for fn in filenames:
                 if not fn.endswith(".py"):

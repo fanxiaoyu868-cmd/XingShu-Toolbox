@@ -22,8 +22,8 @@ import _env_guard  # noqa: E402,F401  必须早于任何 chudong_toolbox 导入
 from chudong_toolbox.modules.settings.usecases import audit_view as av  # noqa: E402
 
 _MOD = "chudong_toolbox.modules.settings.usecases.audit_view"
-_PANEL = os.path.join(BASE, "chudong_toolbox", "modules", "settings", "panel.py")
-_SRC = os.path.join(BASE, "chudong_toolbox", "modules", "settings",
+_PANEL = os.path.join(_env_guard.REPO_DIR, "modules", "settings", "panel.py")
+_SRC = os.path.join(_env_guard.REPO_DIR, "modules", "settings",
                     "usecases", "audit_view.py")
 
 

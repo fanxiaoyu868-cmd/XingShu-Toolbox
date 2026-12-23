@@ -27,7 +27,10 @@ import unittest
 BASE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, BASE)
 
-GAMES_PY = os.path.join(BASE, "chudong_toolbox", "modules", "dlss", "games.py")
+GAMES_PY = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "modules", "dlss", "games.py",
+)
 
 #: 已定义但**尚未接线**的启动器清单。每条必须在源码里仍然零引用，
 #: 一旦有人把它接上（功能真正生效），本表条目就过期 —— 过期即失败。

@@ -155,7 +155,7 @@ class TestPanelWiring(unittest.TestCase):
     """面板侧静态核对：四个方法都走用例层，且渲染逻辑不再内联。"""
 
     def _segment(self, fn: str) -> str:
-        root = os.path.join(BASE, "chudong_toolbox", "modules", "settings")
+        root = os.path.join(_env_guard.REPO_DIR, "modules", "settings")
         src = "\n".join(
             open(os.path.join(root, f), encoding="utf-8").read()
             for f in ("panel.py", "ui_extra.py", "ui_sections.py", "ui_actions.py")

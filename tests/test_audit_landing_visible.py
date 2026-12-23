@@ -66,7 +66,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import _env_guard  # noqa: E402,F401  必须早于任何 chudong_toolbox 导入
 
-REPO = Path(BASE) / "chudong_toolbox"
+REPO = _env_guard.REPO_PATH
 WRITE_TXN = REPO / "core" / "framework" / "write_txn.py"
 OPERATION = REPO / "core" / "framework" / "operation.py"
 

@@ -39,7 +39,7 @@ from chudong_toolbox.modules.sched import engine as se  # noqa: E402
 from chudong_toolbox.modules.sched import planner as P  # noqa: E402
 from chudong_toolbox.modules.sched import presets as pr  # noqa: E402
 
-PLANNER_PY = os.path.join(BASE, "chudong_toolbox", "modules", "sched", "planner.py")
+PLANNER_PY = os.path.join(_env_guard.REPO_DIR, "modules", "sched", "planner.py")
 
 #: 任何"会改动系统状态"的名字。写在这里而不是靠"看起来像写函数"的启发式：
 #: 启发式会漏（`pr.set_rule` 不含 write/save 任何一个词，但它在写盘）。

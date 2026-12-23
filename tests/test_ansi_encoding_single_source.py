@@ -49,7 +49,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import _env_guard  # noqa: E402,F401  必须早于任何 chudong_toolbox 导入
 
-REPO = Path(BASE) / "chudong_toolbox"
+REPO = _env_guard.REPO_PATH
 
 #: 口径本体所在文件 —— `mbcs` 这类写法只许出现在这里。
 ANSI_SOURCE = "core/subproc.py"
