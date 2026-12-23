@@ -66,17 +66,21 @@ HANDLE_MARKERS = ("WinDLL(", "windll.")
 #: 一旦有人往里加条目，同一组对照会证明"加了就真的免检"，它不会变成越来越大的白名单。
 UNRESOLVED_HANDLES: dict[str, str] = {}
 
-_DLL_CACHE: dict[str, object] = {}
+_DLL_CACHE: dict[str, object | None] = {}
+_OPTIONAL_VENDOR_DLLS = {"nvml", "nvapi64", "nvapi"}
 
 
 def _dll(name: str):
-    handle = _DLL_CACHE.get(name)
-    if handle is None:
-        try:
-            handle = ctypes.WinDLL(name)
-        except OSError as exc:
-            raise SystemExit(f"[FAIL] 本机打不开 {name}.dll：{exc}")
-        _DLL_CACHE[name] = handle
+    if name in _DLL_CACHE:
+        return _DLL_CACHE[name]
+    try:
+        handle = ctypes.WinDLL(name)
+    except OSError as exc:
+        if name.lower() in _OPTIONAL_VENDOR_DLLS:
+            _DLL_CACHE[name] = None
+            return None
+        raise SystemExit(f"[FAIL] 本机打不开 {name}.dll：{exc}")
+    _DLL_CACHE[name] = handle
     return handle
 
 
@@ -259,11 +263,13 @@ def all_problems(trees: dict[str, ast.AST], sources: dict[str, str]) -> tuple[li
             if dll is None:
                 problems.append(f"{rel}:{line} 别名 {alias} 突然解不出了")
                 continue
-            if not hasattr(_dll(dll), api):
+            mod = _dll(dll)
+            if mod is not None and not hasattr(mod, api):
                 problems.append(f"{rel}:{line} {dll}.{api} 不存在")
         for line, dll, api in inline_chains(tree):
             refs += 1
-            if not hasattr(_dll(dll), api):
+            mod = _dll(dll)
+            if mod is not None and not hasattr(mod, api):
                 problems.append(f"{rel}:{line} {dll}.{api} 不存在")
     return problems, refs
 

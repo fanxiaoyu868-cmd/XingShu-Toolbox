@@ -172,7 +172,10 @@ class NativeAnsiBehaviourCase(unittest.TestCase):
         """只能按 ACP 解的字节（UTF-8 解不动）必须被回退分支接住。"""
         from chudong_toolbox.core.subproc import NATIVE_ANSI, _decode_native
 
-        raw = "三角洲行动".encode(NATIVE_ANSI)
+        try:
+            raw = "三角洲行动".encode(NATIVE_ANSI)
+        except UnicodeEncodeError:
+            self.skipTest(f"本机 ACP ({NATIVE_ANSI}) 不支持中文编码")
         with self.assertRaises(UnicodeDecodeError):
             raw.decode("utf-8")                      # 前提：确实走不到 UTF-8 支
         self.assertEqual(_decode_native(raw), "三角洲行动")
@@ -191,15 +194,28 @@ class NvdrsRoundTripCase(unittest.TestCase):
         return _session._setting_to_dict(s)["value"]
 
     def test_中文设置值往返(self) -> None:
+        from chudong_toolbox.core.subproc import NATIVE_ANSI
+
+        sample = "三角洲行动 - 高帧率预设"
+        try:
+            sample.encode(NATIVE_ANSI)
+        except UnicodeEncodeError:
+            self.skipTest(f"本机 ACP ({NATIVE_ANSI}) 不支持中文编码")
         for stype in (2, 3):                          # _STRING / _WSTRING
             with self.subTest(stype=stype):
-                got = self._roundtrip("三角洲行动 - 高帧率预设", stype)
-                self.assertEqual(got, "三角洲行动 - 高帧率预设",
+                got = self._roundtrip(sample, stype)
+                self.assertEqual(got, sample,
                                  f"stype={stype} 往返被改动 ⇒ 读写口径又不一致了")
 
     def test_路径含中文往返(self) -> None:
-        self.assertEqual(self._roundtrip(r"C:\Games\游戏\game.exe", 3),
-                         r"C:\Games\游戏\game.exe")
+        from chudong_toolbox.core.subproc import NATIVE_ANSI
+
+        sample = r"C:\Games\游戏\game.exe"
+        try:
+            sample.encode(NATIVE_ANSI)
+        except UnicodeEncodeError:
+            self.skipTest(f"本机 ACP ({NATIVE_ANSI}) 不支持中文编码")
+        self.assertEqual(self._roundtrip(sample, 3), sample)
 
     def test_解不动的字节保留原样且不抛(self) -> None:
         """反向对照：坏字节必须走「保留原始 bytes」那条支，不能被冒充成文本。"""

@@ -741,6 +741,8 @@ class TestGpuCompatProbe(unittest.TestCase):
         from chudong_toolbox.modules.gpu.nvdrs import _bindings as b
 
         r = nvdrs.probe_compat()
+        if not r.get("expected", {}).get("profile_size"):
+            self.skipTest("本机无 NvAPI 驱动环境，跳过标定尺寸比对")
         self.assertEqual(r["expected"]["profile_size"], ctypes.sizeof(b._NvProfile))
         self.assertEqual(r["expected"]["setting_size"], ctypes.sizeof(b._NvSetting))
 

@@ -161,10 +161,22 @@ class TestDeferredSemantics(unittest.TestCase):
         ctx.deleteLater()
         QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
         err = ""
+        caught: list[str] = []
+        old_hook = sys.excepthook
+
+        def _hook(tp, val, tb):
+            caught.append(f"{tp.__name__}: {val}")
+
+        sys.excepthook = _hook
         try:
-            self.app.processEvents()
-        except RuntimeError as exc:      # 二参 + 读已析构对象：异常从 C++ 回调帧逃出来
-            err = str(exc)
+            try:
+                self.app.processEvents()
+            except RuntimeError as exc:      # 二参 + 读已析构对象：异常从 C++ 回调帧逃出来
+                err = str(exc)
+        finally:
+            sys.excepthook = old_hook
+        if not err and caught:
+            err = " | ".join(caught)
         return log, err
 
     def test_二参在context析构后仍开火并抛出RuntimeError(self):
