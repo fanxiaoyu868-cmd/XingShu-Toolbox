@@ -63,8 +63,9 @@ OWNERS: dict[str, tuple[str, ...]] = {
         'privacy_ait', 'privacy_caps', 'privacy_cloud', 'privacy_compat',
         'privacy_copilot', 'privacy_cortana', 'privacy_edge_debloat',
         'privacy_ink', 'privacy_inv', 'privacy_lic', 'privacy_location',
-        'privacy_od', 'privacy_recall', 'privacy_sensor', 'privacy_speech',
-        'privacy_store_auto', 'privacy_sync', 'privacy_tail', 'privacy_wer',
+        'privacy_notepad_ai', 'privacy_od', 'privacy_paint_ai', 'privacy_recall',
+        'privacy_sensor', 'privacy_speech', 'privacy_store_auto', 'privacy_sync',
+        'privacy_tail', 'privacy_wer', 'privacy_wsai_fabric',
     ),
     'modules/sched/msi_mode.py': (
         'sched_msi_mode',

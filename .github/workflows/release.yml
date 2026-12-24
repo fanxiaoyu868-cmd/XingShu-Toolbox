@@ -1,0 +1,96 @@
+name: Release Windows Artifacts
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag name to publish assets to (e.g. v2.3.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Verify core integrity digests
+        run: python tools/gen_integrity.py --check
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -p "test_*.py"
+
+      - name: Run read-only CLI checks
+        run: python tests/verify_cli.py
+
+      - name: Build onedir and onefile executables with selftest
+        shell: pwsh
+        run: |
+          python tools/build.py --both --selftest --no-gate-check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Package release assets and generate SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $out = Join-Path $env:RUNNER_TEMP "xingshu-release"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          $zipName = "XingShu-Toolbox-$tag-win64-onedir.zip"
+          $exeName = "XingShu-Toolbox-$tag-win64-onefile.exe"
+          Compress-Archive -Path "dist\星枢工具箱\*" -DestinationPath (Join-Path $out $zipName) -Force
+          Copy-Item -LiteralPath "dist\星枢工具箱.exe" -Destination (Join-Path $out $exeName) -Force
+          $sums = @()
+          foreach ($f in @($zipName, $exeName)) {
+            $h = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $out $f)).Hash.ToLower()
+            $sums += "$h  $f"
+          }
+          $sums -join "`r`n" | Set-Content -LiteralPath (Join-Path $out "SHA256SUMS.txt") -Encoding ascii
+          echo "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
+          echo "RELEASE_DIR=$out" >> $env:GITHUB_ENV
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: XingShu-Toolbox-${{ env.RELEASE_TAG }}-win64
+          path: ${{ env.RELEASE_DIR }}/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create or update GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:RELEASE_TAG
+          $dir = $env:RELEASE_DIR
+          $files = Get-ChildItem -LiteralPath $dir -File | ForEach-Object { $_.FullName }
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @files --clobber
+          } else {
+            gh release create $tag @files --title "XingShu Toolbox $tag" --generate-notes
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -2,6 +2,14 @@
 
 All notable releases and engineering milestones of **星枢工具箱 (XingShu Toolbox)** are documented here.
 
+## [Unreleased]
+
+### Added
+- **WinGet Upgrade & Manifest Backup** (`modules/settings/winget_apps.py`, `modules/settings/ui_winget.py`): Read-only `winget upgrade` preview parser (English/Chinese headers), selective batch silent upgrade, and JSON manifest `export` / `import` with schema validation.
+- **Win11 AI & Debloat Additions** (`modules/privacy/engine.py`, `modules/tweaks/ui/tab_debloat.py`): Added reversible toggles for Paint AI (`DisableImageCreator` / `DisableCocreator` / `DisableGenerativeFill`), Notepad AI (`DisableAIFeatures`), and `WSAIFabricSvc`, plus `desk_end_task` surfaced in the Debloat workbench.
+- **Tweak Dry-Run Preview Modal & Declarative Metadata** (`core/tweaks_meta.json`, `core/tweaks_meta.py`, `core/tweak_panel.py`): Added `预览` dialog on every `TweakCard` displaying target vs current registry keys, Xbox/Store/anti-cheat/HDR impact notes, conservative advice (including modern UEFI/HPET guidance for `timer` & `dyn_tick_off`), and rollback plans.
+- **Automated Release Workflow & English README**: Added `.github/workflows/release.yml` (tag-driven dual build + `SHA256SUMS.txt` + `gh release`), added `README.en.md`, and upgraded `.github/workflows/ci.yml` actions (`checkout@v6`, `setup-python@v6`, `upload-artifact@v7`) to clear Node.js 20 deprecation warnings.
+
 ## [2.2.0] - 2026-12-10 (Open-Source Milestone & UX Workbench Overhaul)
 
 ### Highlights & Architecture

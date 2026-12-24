@@ -177,6 +177,17 @@ _AI_24H2: list[Entry] = [
     ("e2", HKLM, r"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", "DisableClickToDo", 1),
     ("e3", HKLM, r"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", "AllowRecallEnablement", 0),
 ]
+_PAINT_AI: list[Entry] = [
+    ("e1", HKLM, r"SOFTWARE\Policies\Microsoft\Windows\Paint", "DisableImageCreator", 1),
+    ("e2", HKLM, r"SOFTWARE\Policies\Microsoft\Windows\Paint", "DisableCocreator", 1),
+    ("e3", HKLM, r"SOFTWARE\Policies\Microsoft\Windows\Paint", "DisableGenerativeFill", 1),
+]
+_NOTEPAD_AI: list[Entry] = [
+    ("e1", HKLM, r"SOFTWARE\Policies\WindowsNotepad", "DisableAIFeatures", 1),
+]
+_WSAI_FABRIC: list[Entry] = [
+    ("WSAIFabricSvc", HKLM, r"SYSTEM\CurrentControlSet\Services\WSAIFabricSvc", "Start", 4),
+]
 _ACTIVITY_HISTORY: list[Entry] = [
     ("e1", HKLM, r"SOFTWARE\Policies\Microsoft\Windows\System", "EnableActivityFeed", 0),
     ("e2", HKLM, r"SOFTWARE\Policies\Microsoft\Windows\System", "PublishUserActivities", 0),
@@ -316,6 +327,21 @@ TWEAKS: list[TweakDef] = [
              True, lambda: _verify_entries(_AI_24H2),
              lambda: _apply("privacy_ai_24h2", _AI_24H2, need_admin=True),
              lambda: _restore("privacy_ai_24h2", ["e1", "e2", "e3"])),
+    TweakDef("privacy_paint_ai", "遥测与上云", "禁用画图 (Paint) AI 创作功能",
+             "策略级禁用 Paint 的 Image Creator / Cocreator / Generative Fill，减少内置应用 AI 联网与组件开销（可还原）。", "低风险",
+             True, lambda: _verify_entries(_PAINT_AI),
+             lambda: _apply("privacy_paint_ai", _PAINT_AI, need_admin=True),
+             lambda: _restore("privacy_paint_ai", ["e1", "e2", "e3"])),
+    TweakDef("privacy_notepad_ai", "遥测与上云", "禁用记事本 (Notepad) AI 功能",
+             "策略级设置 DisableAIFeatures=1，关闭 Win11 记事本内的重写/摘要等 AI 菜单与云端调用（可还原）。", "低风险",
+             True, lambda: _verify_entries(_NOTEPAD_AI),
+             lambda: _apply("privacy_notepad_ai", _NOTEPAD_AI, need_admin=True),
+             lambda: _restore("privacy_notepad_ai", ["e1"])),
+    TweakDef("privacy_wsai_fabric", "遥测与上云", "禁用 Windows AI 结构服务 (WSAIFabricSvc)",
+             "将 WSAIFabricSvc 启动类型设为禁用（Start=4，需重启）；可能影响 Copilot+ / Recall / 局部 NPU 语义特性，可一键还原。", "中风险",
+             True, lambda: _verify_entries(_WSAI_FABRIC, requires_reboot=True),
+             lambda: _apply("privacy_wsai_fabric", _WSAI_FABRIC, need_admin=True),
+             lambda: _restore("privacy_wsai_fabric", ["WSAIFabricSvc"])),
     TweakDef("privacy_activity_history", "遥测与上云", "禁用活动历史与时间线上传",
              "设置 EnableActivityFeed/PublishUserActivities/UploadUserActivities=0（参考 WinUtil，可还原）。", "低风险",
              True, lambda: _verify_entries(_ACTIVITY_HISTORY),

@@ -13,11 +13,13 @@ from PySide6.QtCore import QEvent, QTimer
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QDialog,
     QFrame,
     QGridLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QPlainTextEdit,
     QPushButton,
     QScrollArea,
     QTabWidget,
@@ -30,6 +32,7 @@ from .log import get_logger
 from .reboot_queue import record_pending, remove_pending
 from .result import Result
 from .taskrun import run_task
+from .tweaks_meta import get_tweak_meta
 from .ui import build_risk_legend, confirm, risk_object_name, wrapped_need_height
 from .verify_probe import summarize_verify
 from .widgets import FlowLayout, PageHeader, StatusPill, ToggleSwitch
@@ -410,6 +413,98 @@ def build_card_grid(tweaks: list, panel, cards_sink: dict, *,
     return container
 
 
+def format_dry_run_preview(tweak, verify_info: dict | None = None,
+                           meta: dict | None = None) -> str:
+    """生成优化项 Dry-Run 执行前预览文本（纯函数，不碰系统与 Qt）。"""
+    m = meta if isinstance(meta, dict) else get_tweak_meta(getattr(tweak, "id", ""))
+    lines: list[str] = [
+        f"名称：{tweak.name}  （ID: {tweak.id}）",
+        f"分类：{tweak.category}  ｜  风险等级：{tweak.risk}  ｜  管理员：{'需要' if getattr(tweak, 'check_admin', False) else '可选'}",
+    ]
+    if isinstance(verify_info, dict) and verify_info.get("requires_reboot"):
+        lines.append("生效时机：写入后需重启或重新登录生效")
+    lines.append("")
+    lines.append("【说明】")
+    lines.append(tweak.desc)
+
+    impact = str(m.get("impact") or "").strip()
+    if impact:
+        lines.extend(["", "【兼容性与副作用提醒（Xbox / Store / 反作弊 / HDR）】", impact])
+
+    advice = str(m.get("advice") or "").strip()
+    if advice:
+        lines.extend(["", "【保守建议】", advice])
+
+    lines.extend(["", "【预计触及的注册表键 / 系统项（Dry-Run）】"])
+    items = (verify_info or {}).get("items") if isinstance(verify_info, dict) else None
+    if items:
+        for it in items:
+            mark = "✓ 已符合" if it.get("matched") else "→ 待修改"
+            lines.append(
+                f"- {it.get('path', '')}\n"
+                f"  当前: {it.get('actual', '<未知>')}  |  目标: {it.get('expected', '<未知>')}  [{mark}]"
+            )
+    elif m.get("refs"):
+        for r in m.get("refs") or ():
+            lines.append(f"- {r}")
+    else:
+        lines.append("（尚未读取底层明细，或此项通过命令行/系统 API 执行；写前仍会自动执行备份。）")
+
+    rollback = str(m.get("rollback") or "写前自动记录改前原值快照；随时将卡片开关拨回或使用「一键恢复」即可还原。").strip()
+    lines.extend(["", "【回滚方案】", rollback])
+    return "\n".join(lines)
+
+
+class _DryRunPreviewDialog(QDialog):
+    """只读 Dry-Run 变更预览弹窗：先看影响与键值，再决定是否应用/恢复。"""
+
+    def __init__(self, tweak, verify_info: dict | None, *, is_applied: bool, parent=None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(f"变更预览（Dry-Run）— {tweak.name}")
+        self.setMinimumSize(580, 440)
+        self.action: str | None = None
+
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(16, 14, 16, 14)
+        lay.setSpacing(10)
+
+        head = QHBoxLayout()
+        title = QLabel(f"{tweak.name}")
+        title.setObjectName("CardTitle")
+        head.addWidget(title, 1)
+        risk = QLabel(tweak.risk)
+        risk.setObjectName(risk_object_name(tweak.risk))
+        head.addWidget(risk)
+        lay.addLayout(head)
+
+        view = QPlainTextEdit()
+        view.setReadOnly(True)
+        view.setPlainText(format_dry_run_preview(tweak, verify_info))
+        lay.addWidget(view, 1)
+
+        btns = QHBoxLayout()
+        btns.addStretch(1)
+        btn_close = QPushButton("关闭")
+        btn_close.setObjectName("CompactBtn")
+        btn_close.clicked.connect(self.reject)
+        btns.addWidget(btn_close)
+
+        if is_applied:
+            btn_act = QPushButton("恢复默认")
+            btn_act.setObjectName("CompactBtn")
+            btn_act.clicked.connect(lambda: self._pick("restore"))
+        else:
+            btn_act = QPushButton("立即应用")
+            btn_act.setObjectName("CompactPrimary")
+            btn_act.clicked.connect(lambda: self._pick("apply"))
+        btns.addWidget(btn_act)
+        lay.addLayout(btns)
+
+    def _pick(self, action: str) -> None:
+        self.action = action
+        self.accept()
+
+
 class TweakCard(QFrame):
     """现代优化项卡片：批选框 + 标题 + 风险徽标 + 精简描述 + 双层核验胶囊 + 查验抽屉。"""
 
@@ -421,6 +516,7 @@ class TweakCard(QFrame):
         self._parent = parent_panel
         self._on_state_updated = None
         self._acted_this_session = False
+        self._last_verify: dict | None = None
         self.setObjectName("TweakRowCard")
         self.setProperty("applied", False)
         self.setToolTip(tweak.desc)
@@ -459,6 +555,11 @@ class TweakCard(QFrame):
         bottom.addWidget(self._pill)
         bottom.addStretch(1)
 
+        self._preview_btn = QPushButton("预览")
+        self._preview_btn.setObjectName("CompactBtn")
+        self._preview_btn.setToolTip("Dry-Run 预览：查看目标键值、兼容性影响与回滚方案")
+        self._preview_btn.clicked.connect(self._open_preview_dialog)
+
         self._inspect_btn = QPushButton("明细")
         self._inspect_btn.setObjectName("CompactBtn")
         self._inspect_btn.setCheckable(True)
@@ -468,6 +569,7 @@ class TweakCard(QFrame):
         self._switch = ToggleSwitch()
         self._switch.setToolTip("开启/关闭此优化项（可随时拨回默认）")
         self._switch.toggled.connect(self._on_switch_toggled)
+        bottom.addWidget(self._preview_btn)
         bottom.addWidget(self._inspect_btn)
         bottom.addWidget(self._switch)
         layout.addLayout(bottom)
@@ -489,6 +591,19 @@ class TweakCard(QFrame):
         self._drawer.setVisible(bool(checked))
         if checked:
             self._sync_wrapped_label(self._verify_detail)
+
+    def _open_preview_dialog(self) -> None:
+        dlg = _DryRunPreviewDialog(
+            self._tweak,
+            self._last_verify,
+            is_applied=bool(self.property("applied")),
+            parent=self,
+        )
+        if dlg.exec() == QDialog.DialogCode.Accepted:
+            if dlg.action == "apply":
+                self._apply()
+            elif dlg.action == "restore":
+                self._restore()
 
     def eventFilter(self, obj, event):
         if event.type() == QEvent.Type.Resize:
@@ -526,6 +641,7 @@ class TweakCard(QFrame):
             txt = str(state)
 
         cls_state = classify_tweak_state(txt)
+        self._last_verify = verify_info
         if verify_info is not None:
             badge = str(verify_info.get("badge") or txt)
             tone = str(verify_info.get("tone") or "neutral")

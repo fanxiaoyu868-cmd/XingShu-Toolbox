@@ -211,7 +211,8 @@ a = Analysis(
     pathex=[app_dir, top_dir],
     binaries=[],
     datas=[(os.path.join(app_dir, "assets", "icons"), "assets/icons"),
-           (os.path.join(app_dir, "assets", "network"), "assets/network")],
+           (os.path.join(app_dir, "assets", "network"), "assets/network"),
+           (os.path.join(app_dir, "core", "tweaks_meta.json"), "core")],
     hiddenimports=_MANIFEST_HI + _PANEL_ENGINE_HI + _CAPABILITY_HI + _BINDINGS_HI + _BUNDLE_HI + [
         # ISS-077：`modules/**/{panel,engine}.py` 由 _PANEL_ENGINE_HI 按磁盘派生，但
         # **不叫这两个名字**的懒导入模块没有任何机制保证收进来。

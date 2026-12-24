@@ -15,6 +15,9 @@ _DEBLOAT_IDS: tuple[str, ...] = (
     "privacy_copilot",
     "privacy_recall",
     "privacy_ai_24h2",
+    "privacy_paint_ai",
+    "privacy_notepad_ai",
+    "privacy_wsai_fabric",
     "privacy_advertising_id",
     "privacy_cloud_content",
     "privacy_tailored",
@@ -23,6 +26,7 @@ _DEBLOAT_IDS: tuple[str, ...] = (
     "privacy_onedrive",
     "websearch",
     "desk_classic_menu",
+    "desk_end_task",
     "desk_hide_widgets",
     "desk_search_ads",
     "desk_suggested_apps",
@@ -44,7 +48,7 @@ class DebloatPanel(TweakCardsPanel):
         tweaks = _collect_debloat_tweaks()
         self._setup(
             "开箱去臃肿",
-            "禁用 Copilot / Recall AI / 开始菜单广告 / 任务栏小组件 / OneDrive，恢复 Win11 经典右键菜单（全部可逆）",
+            "禁用 Copilot / Recall / 画图与记事本 AI / WSAIFabricSvc / 开始菜单广告 / 小组件 / OneDrive，开启经典右键与任务栏结束任务（全部可逆）",
             tweaks,
             embedded=embedded,
         )

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
+    QFileDialog,
     QHeaderView,
     QLabel,
     QPushButton,
@@ -87,6 +88,59 @@ class WingetTabMixin:
         self._wg_status.setWordWrap(True)
         bl.addWidget(self._wg_status)
 
+        upg_box = SectionCard(
+            "软件更新预览与装机清单备份（WinGet）",
+            "只读扫描可升级软件并按需批量静默更新；支持导出/导入官方 JSON 装机清单以便重装恢复。",
+        )
+        self._wg_upg_pill = StatusPill("未扫描", "neutral")
+        upg_box.add_header_widget(self._wg_upg_pill)
+        ul = upg_box.body_layout()
+
+        ubar = FlowLayout(spacing=8)
+        self._wg_upg_probe_btn = QPushButton("检查可更新")
+        self._wg_upg_probe_btn.setObjectName("CompactBtn")
+        self._wg_upg_probe_btn.clicked.connect(self._probe_winget_upgrades)
+        ubar.addWidget(self._wg_upg_probe_btn)
+
+        self._wg_upg_pick_btn = QPushButton("全选/清空更新")
+        self._wg_upg_pick_btn.setObjectName("CompactBtn")
+        self._wg_upg_pick_btn.clicked.connect(self._toggle_all_upgrades)
+        ubar.addWidget(self._wg_upg_pick_btn)
+
+        self._wg_upg_run_btn = QPushButton("升级选中软件")
+        self._wg_upg_run_btn.setObjectName("CompactPrimary")
+        self._wg_upg_run_btn.setEnabled(False)
+        self._wg_upg_run_btn.clicked.connect(self._upgrade_selected_winget)
+        ubar.addWidget(self._wg_upg_run_btn)
+
+        self._wg_export_btn = QPushButton("导出装机清单 JSON")
+        self._wg_export_btn.setObjectName("CompactBtn")
+        self._wg_export_btn.clicked.connect(self._export_winget_manifest)
+        ubar.addWidget(self._wg_export_btn)
+
+        self._wg_import_btn = QPushButton("导入装机清单 JSON")
+        self._wg_import_btn.setObjectName("CompactBtn")
+        self._wg_import_btn.clicked.connect(self._import_winget_manifest)
+        ubar.addWidget(self._wg_import_btn)
+        ul.addLayout(ubar)
+
+        self._wg_upg_table = QTableWidget(0, 5)
+        self._wg_upg_table.setHorizontalHeaderLabels(["选择", "软件名称", "包 ID", "当前版本", "可用新版本"])
+        uhdr = self._wg_upg_table.horizontalHeader()
+        uhdr.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        uhdr.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        uhdr.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+        uhdr.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
+        uhdr.setSectionResizeMode(4, QHeaderView.ResizeMode.ResizeToContents)
+        self._wg_upg_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self._wg_upg_table.setMinimumHeight(200)
+        ul.addWidget(self._wg_upg_table)
+
+        self._wg_upg_status = QLabel("点击「检查可更新」执行只读预览，不会自动更新任何软件。")
+        self._wg_upg_status.setObjectName("SubTitle")
+        self._wg_upg_status.setWordWrap(True)
+        ul.addWidget(self._wg_upg_status)
+
         area = QScrollArea()
         area.setWidgetResizable(True)
         content = QWidget()
@@ -94,6 +148,7 @@ class WingetTabMixin:
         lay.setContentsMargins(4, 14, 4, 14)
         lay.setSpacing(14)
         lay.addWidget(box)
+        lay.addWidget(upg_box)
         lay.addStretch(1)
         area.setWidget(content)
         return area
@@ -181,3 +236,142 @@ class WingetTabMixin:
             self._wg_status.setText("WinGet 安装失败：" + error_tail(tb))
 
         run_task(winget_apps.install_apps, done, ids, on_err=err)
+
+    def _probe_winget_upgrades(self) -> None:
+        self._wg_upg_probe_btn.setEnabled(False)
+        self._wg_upg_pill.set_status("扫描中…", "accent")
+        self._wg_upg_status.setText("正在只读执行 winget upgrade 检查可用更新…")
+
+        def done(res: dict) -> None:
+            self._wg_upg_probe_btn.setEnabled(True)
+            rows = res.get("upgrades") or []
+            self._wg_upg_table.setRowCount(len(rows))
+            for i, row in enumerate(rows):
+                chk = QTableWidgetItem()
+                chk.setFlags(chk.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                chk.setCheckState(Qt.CheckState.Unchecked)
+                chk.setData(Qt.ItemDataRole.UserRole, row)
+                self._wg_upg_table.setItem(i, 0, chk)
+                self._wg_upg_table.setItem(i, 1, QTableWidgetItem(row.get("name", "")))
+                self._wg_upg_table.setItem(i, 2, QTableWidgetItem(row.get("id", "")))
+                self._wg_upg_table.setItem(i, 3, QTableWidgetItem(row.get("version", "")))
+                self._wg_upg_table.setItem(i, 4, QTableWidgetItem(row.get("available", "")))
+            self._wg_upg_run_btn.setEnabled(bool(rows))
+            if not res.get("winget_available"):
+                self._wg_upg_pill.set_status("缺少 WinGet", "warn")
+            elif rows:
+                self._wg_upg_pill.set_status(f"可更新 {len(rows)} 项", "warn")
+            else:
+                self._wg_upg_pill.set_status("已最新", "ok")
+            self._wg_upg_status.setText(res.get("msg", ""))
+
+        def err(tb: str) -> None:
+            self._wg_upg_probe_btn.setEnabled(True)
+            self._wg_upg_pill.set_status("扫描失败", "warn")
+            self._wg_upg_status.setText("WinGet 更新检查失败：" + error_tail(tb))
+
+        run_task(winget_apps.probe_winget_upgrades, done, on_err=err)
+
+    def _toggle_all_upgrades(self) -> None:
+        total = self._wg_upg_table.rowCount()
+        if total == 0:
+            return
+        any_unchecked = any(
+            (it := self._wg_upg_table.item(i, 0)) is not None
+            and it.checkState() != Qt.CheckState.Checked
+            for i in range(total)
+        )
+        target = Qt.CheckState.Checked if any_unchecked else Qt.CheckState.Unchecked
+        for i in range(total):
+            it = self._wg_upg_table.item(i, 0)
+            if it is not None:
+                it.setCheckState(target)
+
+    def _upgrade_selected_winget(self) -> None:
+        ids: list[str] = []
+        labels: list[str] = []
+        for i in range(self._wg_upg_table.rowCount()):
+            chk = self._wg_upg_table.item(i, 0)
+            meta = chk.data(Qt.ItemDataRole.UserRole) if chk else None
+            if chk is not None and chk.checkState() == Qt.CheckState.Checked and isinstance(meta, dict):
+                ids.append(meta.get("id", ""))
+                labels.append(f"{meta.get('name', meta.get('id', ''))} ({meta.get('version', '?')} → {meta.get('available', '?')})")
+        if not ids:
+            self._wg_upg_status.setText("请先勾选至少 1 项要升级的软件。")
+            return
+        if not confirm(
+            self,
+            "确认调用 WinGet 批量升级",
+            f"将静默升级以下 {len(ids)} 项软件（升级前建议关闭对应程序）：\n"
+            + "\n".join(f"• {lb}" for lb in labels[:12])
+            + ("\n…" if len(labels) > 12 else ""),
+        ):
+            return
+        self._wg_upg_run_btn.setEnabled(False)
+        self._wg_upg_pill.set_status("升级中…", "accent")
+        self._wg_upg_status.setText(f"正在升级 {len(ids)} 项软件，请稍候…")
+
+        def done(res: dict) -> None:
+            self._wg_upg_run_btn.setEnabled(True)
+            self._wg_upg_status.setText(res.get("msg", "升级完成"))
+            self._probe_winget_upgrades()
+
+        def err(tb: str) -> None:
+            self._wg_upg_run_btn.setEnabled(True)
+            self._wg_upg_pill.set_status("升级失败", "warn")
+            self._wg_upg_status.setText("WinGet 升级失败：" + error_tail(tb))
+
+        run_task(winget_apps.upgrade_apps, done, ids, on_err=err)
+
+    def _export_winget_manifest(self) -> None:
+        path, _ = QFileDialog.getSaveFileName(
+            self,
+            "导出 WinGet 装机清单",
+            "winget-manifest.json",
+            "JSON 清单 (*.json)",
+        )
+        if not path:
+            return
+        self._wg_export_btn.setEnabled(False)
+        self._wg_upg_status.setText("正在导出本机 WinGet 装机清单…")
+
+        def done(res: dict) -> None:
+            self._wg_export_btn.setEnabled(True)
+            self._wg_upg_status.setText(res.get("msg", ""))
+
+        def err(tb: str) -> None:
+            self._wg_export_btn.setEnabled(True)
+            self._wg_upg_status.setText("导出清单失败：" + error_tail(tb))
+
+        run_task(winget_apps.export_manifest, done, path, on_err=err)
+
+    def _import_winget_manifest(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self,
+            "选择要导入的 WinGet 装机清单",
+            "",
+            "JSON 清单 (*.json)",
+        )
+        if not path:
+            return
+        if not confirm(
+            self,
+            "确认导入 WinGet 装机清单",
+            f"将调用原生 winget import 批量安装清单中尚未安装的软件：\n{path}",
+        ):
+            return
+        self._wg_import_btn.setEnabled(False)
+        self._wg_upg_pill.set_status("导入中…", "accent")
+        self._wg_upg_status.setText("正在按 JSON 清单导入软件…")
+
+        def done(res: dict) -> None:
+            self._wg_import_btn.setEnabled(True)
+            self._wg_upg_pill.set_status("导入完成" if res.get("ok") else "导入失败", "ok" if res.get("ok") else "warn")
+            self._wg_upg_status.setText(res.get("msg", ""))
+
+        def err(tb: str) -> None:
+            self._wg_import_btn.setEnabled(True)
+            self._wg_upg_pill.set_status("导入异常", "warn")
+            self._wg_upg_status.setText("导入清单失败：" + error_tail(tb))
+
+        run_task(winget_apps.import_manifest, done, path, on_err=err)

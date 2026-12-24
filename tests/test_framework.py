@@ -748,12 +748,16 @@ class TestPrivacyOnWriteTxn(unittest.TestCase):
     def test_tweaks_contract_preserved(self):
         """迁移不得增删改名或改风险/需管理员标记（面板、备份键、一键恢复都按 id 索引）。"""
         got = [(t.id, t.name, t.risk, t.check_admin) for t in self.pe.TWEAKS]
-        self.assertEqual(len(got), 24)
-        self.assertEqual(len({g[0] for g in got}), 24)
+        self.assertEqual(len(got), 27)
+        self.assertEqual(len({g[0] for g in got}), 27)
         self.assertIn(("privacy_deny_caps", "拒绝应用权限（14 类）", "中风险", False), got)
         self.assertIn(("privacy_cortana", "关闭 Cortana", "低风险", True), got)
         ids = {g[0] for g in got}
-        self.assertTrue({"privacy_ai_24h2", "privacy_activity_history", "privacy_location", "telemetry", "websearch"} <= ids)
+        self.assertTrue({
+            "privacy_ai_24h2", "privacy_paint_ai", "privacy_notepad_ai",
+            "privacy_wsai_fabric", "privacy_activity_history",
+            "privacy_location", "telemetry", "websearch",
+        } <= ids)
         self.assertTrue(all(t.read and t.apply and t.restore for t in self.pe.TWEAKS))
 
     def _run(self, read_back_value, fail_at=None):
@@ -967,7 +971,8 @@ class TestMigratedModules(unittest.TestCase):
             "privacy_error_reporting", "privacy_inventory", "privacy_handwriting",
             "privacy_cloud_speech", "privacy_onedrive", "privacy_app_impact",
             "privacy_copilot", "privacy_recall", "privacy_edge_debloat", "privacy_store_autoupdate",
-            "privacy_ai_24h2", "privacy_activity_history", "privacy_location",
+            "privacy_ai_24h2", "privacy_paint_ai", "privacy_notepad_ai",
+            "privacy_wsai_fabric", "privacy_activity_history", "privacy_location",
             "telemetry", "websearch",
         ],
         "chudong_toolbox.modules.desktop.engine": [

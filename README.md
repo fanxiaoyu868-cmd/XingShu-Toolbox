@@ -12,7 +12,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D6.svg)](#环境要求)
 [![CI](https://img.shields.io/github/actions/workflow/status/fanxiaoyu868-cmd/XingShu-Toolbox/ci.yml?label=Windows%20CI)](.github/workflows/ci.yml)
 
-[功能总览](#核心功能) · [界面预览](#界面预览) · [快速开始](#快速开始) · [安全与回滚](#安全与回滚机制) · [开源协议](#开源协议)
+[功能总览](#核心功能) · [界面预览](#界面预览) · [快速开始](#快速开始) · [安全与回滚](#安全与回滚机制) · [开源协议](#开源协议) · [English](README.en.md)
 
 </div>
 

@@ -1,0 +1,88 @@
+{
+  "vbs": {
+    "impact": "可能影响部分依赖内核隔离/HVCI 的反作弊平台（如 FACEIT、部分 Valorant/Vanguard 场景）与 WSL2/Hyper-V 安全性。",
+    "advice": "竞技游戏确认无反作弊报错后再开启；日常办公与高安全场景建议保留系统默认。",
+    "rollback": "点击「恢复默认」并重启，系统将按改前备份恢复 VBS / HVCI 注册表值。",
+    "refs": [
+      "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\EnableVirtualizationBasedSecurity"
+    ]
+  },
+  "fse": {
+    "impact": "全局禁用全屏优化可能导致 Win11 DirectFlip、AutoHDR 与部分 DX12/DLSS 帧生成行为退化。",
+    "advice": "优先对确实出现卡顿的旧游戏 exe 右键「属性 → 兼容性」单独勾选禁用全屏优化，不必长期全局开启。",
+    "rollback": "点击「恢复默认」恢复 GameConfigStore 与 GameDVR 策略原值。",
+    "refs": [
+      "HKCU\\System\\GameConfigStore\\GameDVR_FSEBehaviorMode",
+      "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR\\AllowGameDVR"
+    ]
+  },
+  "timer": {
+    "impact": "提高全局定时器请求频率会略微增加待机唤醒功耗；笔记本续航会有所下降。",
+    "advice": "现代 Intel/AMD UEFI 平台建议保持 BIOS 默认 HPET 与 Windows TSC 不变，切勿手动执行 bcdedit /set useplatformclock yes；仅先实测帧时间/输入抖动后再评估本项。",
+    "rollback": "点击「恢复默认」还原 GlobalTimerResolutionRequests 并重启。",
+    "refs": [
+      "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel\\GlobalTimerResolutionRequests"
+    ]
+  },
+  "dyn_tick_off": {
+    "impact": "禁用动态时钟滴答会阻止 CPU 长时间无中断深睡，可能增加笔记本待机耗电与发热。",
+    "advice": "现代 Windows 11 + UEFI 平台保守建议：默认无需改动；仅台式机在排查周期性微卡顿且不叠加禁用 HPET/平台时钟时测试，重启后对比 1% Low。",
+    "rollback": "点击「恢复默认」按改前 bcdedit 状态执行恢复并重启。",
+    "refs": [
+      "bcdedit /set disabledynamictick yes (回滚：还原原值或 /deletevalue disabledynamictick)"
+    ]
+  },
+  "gamebar": {
+    "impact": "关闭后台录制不影响 Xbox Store 登录与联机；若依赖 Win+G 录屏/Xbox 社交语音，请保留开启。",
+    "advice": "仅使用 OBS/NVIDIA ShadowPlay 录屏的玩家建议关闭。",
+    "rollback": "点击「恢复默认」恢复 AppCaptureEnabled 与 GameDVR_Enabled 原值。"
+  },
+  "privacy_store_autoupdate": {
+    "impact": "仅禁用微软商店后台自动下载更新，不影响手动打开 Microsoft Store 下载或更新应用与 Xbox 组件。",
+    "advice": "需要 Xbox / Gaming Services 自动保活更新时可保持默认。",
+    "rollback": "点击「恢复默认」还原 WindowsStore AutoDownload 原值。"
+  },
+  "privacy_onedrive": {
+    "impact": "策略级阻止 OneDrive 后台同步，不影响本地文档文件；若依赖 OneDrive 桌面/文档云备份请勿启用。",
+    "advice": "单机游戏玩家或使用第三方网盘同步时推荐开启。",
+    "rollback": "点击「恢复默认」还原 DisableFileSyncNGSC 原值。"
+  },
+  "privacy_ai_24h2": {
+    "impact": "仅关闭 Win11 24H2+ Click To Do 屏幕 AI 交互与 Recall 策略入口，不影响日常系统稳定性与游戏。",
+    "advice": "追求纯净系统与减少后台索引的玩家推荐开启。",
+    "rollback": "点击「恢复默认」还原 WindowsAI 策略键值。"
+  },
+  "privacy_paint_ai": {
+    "impact": "禁用画图中的 Image Creator / Cocreator / Generative Fill 等 AI 生成功能，不影响画图基础编辑与截图保存。",
+    "advice": "不使用微软画图 AI 生成时可安全开启。",
+    "rollback": "点击「恢复默认」还原 Paint 策略键值。"
+  },
+  "privacy_notepad_ai": {
+    "impact": "仅隐藏并禁用记事本 AI 写作/摘要入口，不影响纯文本打开、编辑、标签页与自动保存。",
+    "advice": "注重启动速度与隐私的用户推荐开启。",
+    "rollback": "点击「恢复默认」还原 WindowsNotepad DisableAIFeatures 原值。"
+  },
+  "privacy_wsai_fabric": {
+    "impact": "禁用 WSAIFabricSvc 服务后，Copilot+ PC、Recall 以及依赖本地 AI Fabric 的系统语义特性可能不可用；不影响传统游戏与主流桌面软件。",
+    "advice": "仅建议在确认不使用 Windows 内置 AI 语义能力时开启；修改需重启生效。",
+    "rollback": "点击「恢复默认」恢复 WSAIFabricSvc Start 原值并重启。",
+    "refs": [
+      "HKLM\\SYSTEM\\CurrentControlSet\\Services\\WSAIFabricSvc\\Start = 4"
+    ]
+  },
+  "websearch": {
+    "impact": "关闭开始菜单 Bing 联网网页搜索，降低任务栏搜索 WebView2 后台请求与延迟；本地应用/文件/设置检索保留可用。",
+    "advice": "绝大多数玩家与开发者推荐开启。",
+    "rollback": "点击「恢复默认」还原 BingSearchEnabled 与 CortanaConsent 原值。"
+  },
+  "sysmain": {
+    "impact": "关闭 SuperFetch 后大内存机械盘冷启动可能变慢；NVMe SSD 通常无明显负面影响。",
+    "advice": "16GB 以上内存 + NVMe SSD 可按需测试；8GB 小内存设备建议保持默认。",
+    "rollback": "点击「恢复默认」恢复 SysMain 启动类型并重启。"
+  },
+  "wsearch": {
+    "impact": "禁用 Windows Search 索引会显著降低开始菜单、资源管理器与 Outlook 的全文检索速度。",
+    "advice": "若已使用 Everything 替代文件搜索，再考虑关闭。",
+    "rollback": "点击「恢复默认」恢复 WSearch 启动类型并重启。"
+  }
+}

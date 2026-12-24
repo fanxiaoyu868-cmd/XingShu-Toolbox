@@ -4697,10 +4697,10 @@ class TestCategoryNamesUnique(unittest.TestCase):
         counts = {k: len(v) for k, v in self._sources().items()}
         self.assertEqual(counts, {
             "体验微调": 30,
-            "后台与遥测": 40,
+            "后台与遥测": 43,
             "系统优化": 37,
         }, "卡数变了 ⇒ 这条分母与对应的分页表要一起改（不是改数字让它过）")
-        self.assertEqual(sum(counts.values()), 107)
+        self.assertEqual(sum(counts.values()), 110)
 
     def test_每张卡都必须有页面挂(self):
         """`all_defs()` 里不许再有"界面上找不到"的卡（ISS-191 的收口判据）。"""
@@ -4708,7 +4708,7 @@ class TestCategoryNamesUnique(unittest.TestCase):
 
         mounted = {t.id for tweaks in self._sources().values() for t in tweaks}
         declared = {t.id for t in all_defs()}
-        self.assertEqual(len(declared), 107, "配置档/恢复侧的卡数台账变了，先核对再改判据")
+        self.assertEqual(len(declared), 110, "配置档/恢复侧的卡数台账变了，先核对再改判据")
         self.assertEqual(declared - mounted, set(),
                          "这些卡能被恢复、能被配置档应用，但界面上没有任何一张卡")
         self.assertEqual(mounted - declared, set(),
