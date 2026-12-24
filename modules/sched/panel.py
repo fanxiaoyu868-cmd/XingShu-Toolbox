@@ -36,6 +36,7 @@ from ...core.widgets import PageHeader, SectionCard
 from . import engine
 from . import enforce
 from . import presets
+from .core_load_widget import PerCoreLoadWidget
 
 
 class SchedPanel(QWidget):
@@ -128,6 +129,9 @@ class SchedPanel(QWidget):
         hint.setObjectName("SubTitle")
         hint.setWordWrap(True)
         v.addWidget(hint)
+
+        self._load_chart = PerCoreLoadWidget()
+        v.addWidget(self._load_chart)
 
         self._core_area = QWidget()
         self._core_layout = QGridLayout(self._core_area)
@@ -250,7 +254,7 @@ class SchedPanel(QWidget):
         v = box.body_layout()
         hint = QLabel("这里列出改前原值已落盘的进程，并标注这一条此刻能不能用来恢复："
                       "在运行 / 已退出（设置随进程消失）/ PID 现在属于别人（恢复会被拒绝）。"
-                      "判定依据是**最近一次读到的进程表**；在那之前一律标「未核对」，"
+                      "判定依据是最近一次读到的进程表；在那之前一律标「未核对」，"
                       "不猜。进程若已退出，恢复也会如实失败而不是假装成功。")
         hint.setObjectName("SubTitle")
         hint.setWordWrap(True)
@@ -382,6 +386,8 @@ class SchedPanel(QWidget):
             self._selected.add(logical)
         else:
             self._selected.discard(logical)
+        if hasattr(self, "_load_chart"):
+            self._load_chart.set_selected_cores(self._selected)
 
     def _select_all_cores(self) -> None:
         for logical, btn in self._core_buttons.items():
@@ -389,6 +395,8 @@ class SchedPanel(QWidget):
             btn.setChecked(True)
             btn.blockSignals(False)
             self._selected.add(logical)
+        if hasattr(self, "_load_chart"):
+            self._load_chart.set_selected_cores(self._selected)
 
     def _clear_cores(self) -> None:
         for btn in self._core_buttons.values():
@@ -396,6 +404,8 @@ class SchedPanel(QWidget):
             btn.setChecked(False)
             btn.blockSignals(False)
         self._selected.clear()
+        if hasattr(self, "_load_chart"):
+            self._load_chart.set_selected_cores(self._selected)
 
     def _refresh_presets(self) -> None:
         """一键方案的文字与可用性都问引擎要，界面不另算一套分组口径。"""

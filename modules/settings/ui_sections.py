@@ -68,7 +68,7 @@ class SettingsSectionsMixin:
         _gs_sec = max(1, poll_interval_ms("gs") // 1000)
         self._gs_auto_chk.setToolTip(
             f"启动工具箱后每 {_gs_sec} 秒扫描进程；命中「每游戏深度配置」中的 exe 时应用一次电源/网络/工作集。"
-            "需管理员。勾选后**重启本工具箱生效**（与首页「开启自动侦测」共用同一 watcher，不会双开）。"
+            "需管理员。勾选后重启本工具箱生效（与首页「开启自动侦测」共用同一 watcher，不会双开）。"
         )
         self._gs_auto_chk.toggled.connect(self._on_gs_auto_toggled)
         ov.addWidget(self._gs_auto_chk)
@@ -278,7 +278,7 @@ class SettingsSectionsMixin:
         sv = sched_box.body_layout()
         sched_hint = QLabel(
             "应用内定时应用场景档（每分钟检查 HH:MM）；"
-            "**不**写入 Windows 计划任务。执行时走场景档同一路径并记审计。"
+            "不写入 Windows 计划任务。执行时走场景档同一路径并记审计。"
         )
         sched_hint.setObjectName("SubTitle")
         sched_hint.setWordWrap(True)

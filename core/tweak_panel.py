@@ -228,10 +228,16 @@ def build_card_grid(tweaks: list, panel, cards_sink: dict, *,
     filter_combo.addItem("未应用（系统默认）", "todo")
     filter_combo.addItem("已应用优化", "done")
     filter_combo.addItem("高风险项", "high")
-    row_filter.addWidget(filter_combo)
+    filter_combo.setVisible(False)
 
     quick_chips: list[tuple[QPushButton, str]] = []
-    for label, mode_val in (("全部", "all"), ("已应用", "done"), ("未应用", "todo"), ("高风险", "high")):
+    for label, mode_val in (
+        ("全部", "all"),
+        ("推荐", "low"),
+        ("已应用", "done"),
+        ("未应用", "todo"),
+        ("高风险", "high"),
+    ):
         chip = QPushButton(label)
         chip.setObjectName("CompactBtn")
         chip.setCheckable(True)

@@ -141,7 +141,7 @@ def probe_compat() -> dict:
         if st2 == -9:                     # NVAPI_INCOMPATIBLE_STRUCT_VERSION
             out["hint"] = (
                 f"本机驱动不接受标定的结构体尺寸（PROFILE="
-                f"{out['expected']['profile_size']}）。DRS 读写在本机**不可用** —— "
+                f"{out['expected']['profile_size']}）。DRS 读写在本机不可用 —— "
                 "这不是「没有可优化项」，而是接口不兼容；换驱动后需按 "
                 "modules/gpu/nvdrs/_bindings.py 顶部注释的方法重新标定尺寸与偏移。")
         else:

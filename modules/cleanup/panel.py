@@ -99,7 +99,7 @@ class CleanupPanel(SpaceTabMixin, QWidget):
         self._clean_empty = EmptyStateWidget(
             "正在扫描可安全清理的缓存目录…",
             "仅扫描临时文件、浏览器/游戏/DirectX/NVIDIA 着色器及更新缓存，绝不触碰用户个人文件。",
-            icon_text="Clean",
+            icon_text="扫描",
         )
         box_layout.addWidget(self._clean_empty)
 
@@ -130,10 +130,11 @@ class CleanupPanel(SpaceTabMixin, QWidget):
             row.addWidget(b)
         cl.addLayout(row)
 
-        self._total = QLabel("列表为空，请先刷新。")
+        self._total = QLabel("正在统计可清理项…")
         cl.addWidget(self._total)
 
         self._status = QLabel("")
+        self._status.setVisible(False)
         cl.addWidget(self._status)
 
         from ..aceclean.panel import AceCleanSection
@@ -152,13 +153,18 @@ class CleanupPanel(SpaceTabMixin, QWidget):
         else:
             self._tabs.setCurrentIndex(0)
 
+    def _set_status(self, text: str) -> None:
+        t = (text or "").strip()
+        self._status.setText(t)
+        self._status.setVisible(bool(t) and t != "就绪")
+
     def _do_scan(self) -> None:
         self._deep = self._deep_chk.isChecked()
-        self._status.setText("正在扫描…")
+        self._set_status("正在扫描…")
         run_task(
             lambda: scan(self._deep),
             self._on_scan,
-            on_err=lambda e: self._status.setText("无法读取列表：" + error_tail(e)),
+            on_err=lambda e: self._set_status("无法读取列表：" + error_tail(e)),
         )
 
     def _on_scan(self, items: list[dict]) -> None:
@@ -187,7 +193,7 @@ class CleanupPanel(SpaceTabMixin, QWidget):
             self._list_layout.addLayout(row)
             total += it["size"]
         self._total.setText(f"合计可清理：{fmt_size(total)}（{len(items)} 个位置）")
-        self._status.setText("就绪")
+        self._set_status("")
 
     def _set_all(self, state: bool) -> None:
         for c in self._checks:
@@ -203,7 +209,7 @@ class CleanupPanel(SpaceTabMixin, QWidget):
             it["id"] for it, c in zip(self._items, self._checks) if c.isChecked()
         ]
         if not selected:
-            self._status.setText("未选择任何项目。")
+            self._set_status("未选择任何项目。")
             return
         # 清理是**永久删除**（os.remove，不进回收站、不可撤销），
         # 必须二次确认 —— 见 AGENTS.md 第 4 节铁律。
@@ -214,14 +220,14 @@ class CleanupPanel(SpaceTabMixin, QWidget):
             "注意：这些文件将被直接删除，不进入回收站，无法撤销。\n\n确定继续吗？",
             danger=True,
         ):
-            self._status.setText("已取消。")
+            self._set_status("已取消。")
             return
         # 效果对照：在动手**之前**留一份系统盘快照，清理完再采一份对出来
         # （v1.2.72）。get_disk_usage 走 GetDiskFreeSpaceExW，耗时可忽略。
         from ..dashboard.system import get_disk_usage
 
         self._disk_before = get_disk_usage()
-        self._status.setText("清理中…")
+        self._set_status("清理中…")
         self._set_op_buttons(False)
 
         def work(ids=selected):
@@ -233,7 +239,7 @@ class CleanupPanel(SpaceTabMixin, QWidget):
 
         def on_error(e: str) -> None:
             self._set_op_buttons(True)
-            self._status.setText("清理失败：" + error_tail(e))
+            self._set_status("清理失败：" + error_tail(e))
 
         run_task(work, on_done, on_err=on_error)
 
@@ -255,7 +261,7 @@ class CleanupPanel(SpaceTabMixin, QWidget):
                 f"\n系统盘可用：{d['free_before']} → {d['free_after']} GB"
                 f"（{sign}{d['free_delta_gb']} GB{extra}）"
             )
-        self._status.setText(base)
+        self._set_status(base)
         self._status.setWordWrap(True)
         self._do_scan()
 
@@ -265,21 +271,21 @@ class CleanupPanel(SpaceTabMixin, QWidget):
         if not confirm(
             self,
             "确认清空回收站",
-            "即将清空回收站，其中的文件将被**永久删除**，无法恢复。\n\n确定继续吗？",
+            "即将清空回收站，其中的文件将被永久删除，无法恢复。\n\n确定继续吗？",
             danger=True,
         ):
-            self._status.setText("已取消。")
+            self._set_status("已取消。")
             return
-        self._status.setText("正在清空回收站…")
+        self._set_status("正在清空回收站…")
         self._recycle_btn.setEnabled(False)
 
         def on_done(r) -> None:
             self._recycle_btn.setEnabled(True)
-            self._status.setText(r.get("msg", "操作完成"))
+            self._set_status(r.get("msg", "操作完成"))
 
         def on_error(e: str) -> None:
             self._recycle_btn.setEnabled(True)
-            self._status.setText("清空回收站失败：" + error_tail(e))
+            self._set_status("清空回收站失败：" + error_tail(e))
 
         run_task(empty_recycle_bin, on_done, on_err=on_error)
 
@@ -288,29 +294,29 @@ class CleanupPanel(SpaceTabMixin, QWidget):
         # DISM /StartComponentCleanup 必须管理员；且清理后**无法回退到旧组件**，
         # 此前两者皆缺（2026-10-04 补）—— 非管理员下只会抛一句含糊的失败。
         if not is_admin():
-            self._status.setText(admin_msg("WinSxS 组件商店清理"))
+            self._set_status(admin_msg("WinSxS 组件商店清理"))
             return
         if not confirm(
             self,
             "确认清理组件商店",
             "即将清理 WinSxS 组件商店（DISM /StartComponentCleanup）。\n\n"
-            "注意：旧的组件版本将被删除，**清理后无法回退**，且可能耗时数分钟。\n\n"
+            "注意：旧的组件版本将被删除，清理后无法回退，且可能耗时数分钟。\n\n"
             "确定继续吗？",
             danger=True,
         ):
-            self._status.setText("已取消。")
+            self._set_status("已取消。")
             return
-        self._status.setText("正在清理 WinSxS 组件商店（DISM 可能需要数分钟）…")
+        self._set_status("正在清理 WinSxS 组件商店（DISM 可能需要数分钟）…")
         self._component_btn.setEnabled(False)
         run_task(
             clean_component_store,
-            lambda r: (self._status.setText(r.get("msg", "操作完成")), self._component_btn.setEnabled(True)),
-            on_err=lambda e: (self._status.setText("组件商店清理失败：" + error_tail(e)), self._component_btn.setEnabled(True)),
+            lambda r: (self._set_status(r.get("msg", "操作完成")), self._component_btn.setEnabled(True)),
+            on_err=lambda e: (self._set_status("组件商店清理失败：" + error_tail(e)), self._component_btn.setEnabled(True)),
         )
 
     def _run_dism_restore(self) -> None:
         if not is_admin():
-            self._status.setText(admin_msg("DISM 映像修复"))
+            self._set_status(admin_msg("DISM 映像修复"))
             return
         if not confirm(
             self,
@@ -318,31 +324,31 @@ class CleanupPanel(SpaceTabMixin, QWidget):
             "将执行 DISM /Online /Cleanup-Image /RestoreHealth 检查并修复系统组件存储。\n"
             "过程可能持续数分钟（需要网络或本地组件源），确定继续吗？",
         ):
-            self._status.setText("已取消。")
+            self._set_status("已取消。")
             return
-        self._status.setText("正在运行 DISM /RestoreHealth（可能需要数分钟）…")
+        self._set_status("正在运行 DISM /RestoreHealth（可能需要数分钟）…")
         self._dism_repair_btn.setEnabled(False)
         run_task(
             dism_restore_health,
-            lambda r: (self._status.setText(r.get("msg", "操作完成")), self._dism_repair_btn.setEnabled(True)),
-            on_err=lambda e: (self._status.setText("DISM 修复失败：" + error_tail(e)), self._dism_repair_btn.setEnabled(True)),
+            lambda r: (self._set_status(r.get("msg", "操作完成")), self._dism_repair_btn.setEnabled(True)),
+            on_err=lambda e: (self._set_status("DISM 修复失败：" + error_tail(e)), self._dism_repair_btn.setEnabled(True)),
         )
 
     def _run_sfc_scan(self) -> None:
         if not is_admin():
-            self._status.setText(admin_msg("SFC 系统文件修复"))
+            self._set_status(admin_msg("SFC 系统文件修复"))
             return
         if not confirm(
             self,
             "确认运行 SFC 系统文件校验",
             "将执行 sfc /scannow 扫描并修复受保护的系统文件，过程可能持续数分钟。\n确定继续吗？",
         ):
-            self._status.setText("已取消。")
+            self._set_status("已取消。")
             return
-        self._status.setText("正在运行 sfc /scannow（可能需要数分钟）…")
+        self._set_status("正在运行 sfc /scannow（可能需要数分钟）…")
         self._sfc_btn.setEnabled(False)
         run_task(
             sfc_scannow,
-            lambda r: (self._status.setText(r.get("msg", "操作完成")), self._sfc_btn.setEnabled(True)),
-            on_err=lambda e: (self._status.setText("SFC 扫描失败：" + error_tail(e)), self._sfc_btn.setEnabled(True)),
+            lambda r: (self._set_status(r.get("msg", "操作完成")), self._sfc_btn.setEnabled(True)),
+            on_err=lambda e: (self._set_status("SFC 扫描失败：" + error_tail(e)), self._sfc_btn.setEnabled(True)),
         )

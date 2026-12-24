@@ -348,7 +348,7 @@ def apply_profile(path: str, *, confirm: bool = False, force: bool = False) -> d
                + ([] if force else buckets["same"]))
     partial = bool(applied) and bool(failed)
     msg = (f"已应用 {len(applied)} 项 / 失败 {len(failed)} 项 / 未动 {len(skipped)} 项"
-           + ("；**已生效的项不会被自动撤销**" if partial else ""))
+           + ("；已生效的项不会被自动撤销" if partial else ""))
     return Result(ok=not failed, msg=msg, extra={
         "applied": applied, "failed": failed, "partial": partial,
         "skipped": [{"id": x["id"], "name": x.get("name"),

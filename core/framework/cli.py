@@ -665,7 +665,7 @@ def _cmd_sched_plan(argv: Sequence[str]) -> int:
         if res.extra.get("main_thread"):
             lines.append(f"  主线程定核：{(res.extra.get('note') or '').strip()}")
         if res.extra.get("recompiled"):
-            lines.append("  这条预设不是本机存档的编号，而是**按意图在本机重编译**出来的")
+            lines.append("  这条预设不是本机存档的编号，而是按意图在本机重编译出来的")
     for reason in (res.extra.get("reasons") or [])[:4]:
         lines.append(f"  依据：{reason}")
     return _emit(res, as_json, lines)

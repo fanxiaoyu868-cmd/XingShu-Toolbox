@@ -143,7 +143,7 @@ FLAG_CATALOG: dict[str, FlagSpec] = {
         key='pin_main_thread',
         label='主线程单独定核',
         semantics='只把进程的主线程钉在锚点核上，其余线程留在工作集合里。'
-                  '收益比整进程绑核小得多、风险却更大 —— **绑错线程比绑错核更糟**。',
+                  '收益比整进程绑核小得多、风险却更大 —— 绑错线程比绑错核更糟。',
         #: 只列真在默认写路径上的那一个 API。`SetThreadIdealProcessorEx` 有写入函数但
         #: 跨进程实测不可用（ISS-174），列进落点就等于让"就绪"两个字说谎。
         lands=('SetThreadSelectedCpuSets',),

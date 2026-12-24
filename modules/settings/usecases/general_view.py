@@ -114,7 +114,7 @@ def unsaved_alert(unsaved: list) -> dict | None:
     return {
         "title": "设置未完全保存",
         "body": (f"有 {len(unsaved)} 项没能写进配置文件：{ '、'.join(unsaved) }。\n\n"
-                 "界面上显示的是你刚选的值，但**重启后会回到原样**。\n"
+                 "界面上显示的是你刚选的值，但重启后会回到原样。\n"
                  "常见原因：%APPDATA%\\JinToolbox 不可写"
                  "（被同步盘接管、权限不足、或磁盘已满）。"),
         "level": "warn",

@@ -16,6 +16,87 @@
       "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR\\AllowGameDVR"
     ]
   },
+  "game_mode": {
+    "impact": "游戏期间优先调度前台游戏并抑制 Windows Update 重启与后台驱动推送，副作用极小。",
+    "advice": "三角洲行动等 FPS 竞技玩家建议保持开启。",
+    "rollback": "点击「恢复默认」还原 AllowAutoGameMode 与 AutoGameModeEnabled 原值。",
+    "refs": [
+      "HKCU\\Software\\Microsoft\\GameBar\\AutoGameModeEnabled"
+    ]
+  },
+  "hags": {
+    "impact": "启用硬件加速 GPU 调度（HAGS）是 DLSS 3/4 帧生成的前置要求；少数旧显卡或双屏录像场景可能出现轻微波动。",
+    "advice": "RTX 40/50 系显卡建议开启并配合游戏内 Reflex；如遇录屏卡顿可关闭对比。",
+    "rollback": "点击「恢复默认」还原 HwSchMode 并重启。",
+    "refs": [
+      "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\HwSchMode"
+    ]
+  },
+  "mpo": {
+    "impact": "禁用 DWM 多平面叠加（MPO）可缓解双屏/Alt-Tab 黑屏闪屏与微卡顿，但可能略微增加窗口模式下 1–2ms 合成开销或影响部分 HDR 自动切换。",
+    "advice": "单屏且无闪屏时保持默认；在《三角洲行动》切屏闪烁或双屏掉帧时再开启测试。",
+    "rollback": "点击「恢复默认」还原 OverlayTestMode 并注销/重启。",
+    "refs": [
+      "HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm\\OverlayTestMode"
+    ]
+  },
+  "mpo_win11": {
+    "impact": "面向 Win11 24H2/25H2+ 新驱动的 DisableOverlays 叠加禁用；与旧版 OverlayTestMode 作用近似，可能影响部分 HDR/VRR 窗口直通。",
+    "advice": "仅在 Win11 新版驱动出现窗口掉帧/花屏且旧版 MPO 开关无效时二选一测试，勿盲目叠加。",
+    "rollback": "点击「恢复默认」还原 GraphicsDrivers\\DisableOverlays 并重启。",
+    "refs": [
+      "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\DisableOverlays"
+    ]
+  },
+  "game_task": {
+    "impact": "提升 Multimedia\\SystemProfile\\Tasks\\Games 调度等级与 GPU 优先级，改善游戏线程抢占；对普通桌面应用影响很小。",
+    "advice": "电竞主机推荐开启；音视频实时宿主（DAW）遇到爆音可恢复默认。",
+    "rollback": "点击「恢复默认」按备份逐项还原 Tasks\\Games 下 5 个键值。",
+    "refs": [
+      "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games"
+    ]
+  },
+  "network": {
+    "impact": "移除 NetworkThrottlingIndex 默认节流并置 SystemResponsiveness=0，在高负载联机时优先保留网络包处理能力。",
+    "advice": "竞技游戏推荐开启；如边打游戏边播 4K 直播遇到音画微抖可改回默认对比。",
+    "rollback": "点击「恢复默认」还原 NetworkThrottlingIndex 与 SystemResponsiveness 原值。",
+    "refs": [
+      "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\NetworkThrottlingIndex",
+      "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\SystemResponsiveness"
+    ]
+  },
+  "qos": {
+    "impact": "将 NonBestEffortLimit 设为 0，仅在有 QoS 保留流量的局域网/策略环境下生效，通常无副作用。",
+    "advice": "家庭宽带玩家可安全开启。",
+    "rollback": "点击「恢复默认」还原 Psched\\NonBestEffortLimit 原值。",
+    "refs": [
+      "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Psched\\NonBestEffortLimit"
+    ]
+  },
+  "power_throttling_off": {
+    "impact": "全局关闭 Windows EcoQoS 电源节流，可避免后台语音/辅助进程与游戏辅助线程被强制降频；笔记本续航会下降。",
+    "advice": "插电台式机与电竞本推荐使用；纯电池办公场景建议恢复默认。",
+    "rollback": "点击「恢复默认」还原 PowerThrottlingOff 原值。",
+    "refs": [
+      "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling\\PowerThrottlingOff"
+    ]
+  },
+  "nvme_apst_off": {
+    "impact": "阻止 NVMe 固态硬盘频繁切入深睡省电态，减少游戏地图加载与纹理流送时的唤醒尖刺；笔记本待机功耗略增。",
+    "advice": "台式机与插电游戏本推荐开启；轻薄本续航优先请保持默认。",
+    "rollback": "点击「恢复默认」还原 EnableAPST 并重启。",
+    "refs": [
+      "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Storage\\Enabled\\...\\EnableAPST"
+    ]
+  },
+  "gpu_tdr_delay": {
+    "impact": "将显卡驱动超时恢复阈值从默认 2s 放宽至 10s，降低着色器编译峰值误触发驱动重置与游戏闪退。",
+    "advice": "遇到 UE 引擎 Fatal Error / 驱动超时掉线时建议开启。",
+    "rollback": "点击「恢复默认」还原 GraphicsDrivers\\TdrDelay 原值。",
+    "refs": [
+      "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\TdrDelay"
+    ]
+  },
   "timer": {
     "impact": "提高全局定时器请求频率会略微增加待机唤醒功耗；笔记本续航会有所下降。",
     "advice": "现代 Intel/AMD UEFI 平台建议保持 BIOS 默认 HPET 与 Windows TSC 不变，切勿手动执行 bcdedit /set useplatformclock yes；仅先实测帧时间/输入抖动后再评估本项。",
@@ -31,6 +112,16 @@
     "refs": [
       "bcdedit /set disabledynamictick yes (回滚：还原原值或 /deletevalue disabledynamictick)"
     ]
+  },
+  "usb": {
+    "impact": "关闭 USB 选择性挂起可防止高回报率游戏鼠标、键盘或 USB 耳机在停顿后短暂休眠掉帧/失联，待机耗电微增。",
+    "advice": "外接电竞外设玩家推荐开启。",
+    "rollback": "点击「恢复默认」还原 USB 选择性挂起原值。"
+  },
+  "delivery_opt": {
+    "impact": "关闭 Windows Update 局域网/公网 P2P 上传共享，避免对局期间后台抢占上行带宽导致跳 ping。",
+    "advice": "所有联机游戏玩家强烈推荐开启。",
+    "rollback": "点击「恢复默认」还原 DeliveryOptimization 策略原值。"
   },
   "gamebar": {
     "impact": "关闭后台录制不影响 Xbox Store 登录与联机；若依赖 Win+G 录屏/Xbox 社交语音，请保留开启。",

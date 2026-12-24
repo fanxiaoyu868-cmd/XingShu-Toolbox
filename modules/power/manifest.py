@@ -41,5 +41,5 @@ SERVICE = ServiceDescriptor(
     backup_kind="disk",
     operations=("power.unlock_hidden_settings.decl", "power.restore_hidden_settings.decl"),
     notes="隐藏电源项解锁的执行入口走 F6 构建期工厂（unlock.build_unlock_operation + "
-          "run_unlock_operation），真实步骤随本机枚举项变化、**不进注册表**；"
+          "run_unlock_operation），真实步骤随本机枚举项变化、不进注册表；"
           "C3 另登记两份模板声明（*.decl）供机器点检，未接任何执行入口。")

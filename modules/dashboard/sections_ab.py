@@ -69,7 +69,7 @@ class DashboardAbDiagnoseMixin:
             cv.setContentsMargins(12, 10, 12, 10)
             cv.setSpacing(4)
             btn = QPushButton(label)
-            btn.setObjectName("CompactPrimary" if key == "esports" else "CompactBtn")
+            btn.setObjectName("CompactBtn")
             btn.setToolTip(f"预演并切换「{label}」场景档")
             btn.clicked.connect(lambda _=False, k=key: self._run_scene(k))
             sub_lbl = QLabel(_scene_sub[key])
@@ -134,6 +134,11 @@ class DashboardAbDiagnoseMixin:
         self._health_fix_btn.clicked.connect(self._run_health_fix)
         health_row.addWidget(self._health_fix_btn)
         v.addLayout(health_row)
+
+        self._health_empty_hint = QLabel("尚未体检 — 点击上方「一键诊断」或「立即体检」后在此展示异常项与直达入口")
+        self._health_empty_hint.setObjectName("ToolDesc")
+        self._health_empty_hint.setWordWrap(True)
+        v.addWidget(self._health_empty_hint)
 
         self._health_list = QListWidget()
         self._health_list.setWordWrap(True)

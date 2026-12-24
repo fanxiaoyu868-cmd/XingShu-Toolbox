@@ -245,7 +245,7 @@ def _probe_rollback() -> dict:
         unread = [str(s.get("key")) for s in rep.get("stores", [])
                   if s.get("status") not in ("present", "absent")]
         if not rep.get("ok") or unread:
-            problems.append("以下备份存储读不到（体检覆盖面不全，**不能**当成"
+            problems.append("以下备份存储读不到（体检覆盖面不全，不能当成"
                             "「没问题」）：" + "、".join(unread or ["未知"]))
         for s in rep.get("stores", []):
             label = str(s.get("label") or s.get("key"))

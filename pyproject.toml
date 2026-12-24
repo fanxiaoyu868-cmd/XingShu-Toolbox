@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "xingshu-toolbox"
-version = "2.2.0"
+version = "1.0.0"
 description = "星枢工具箱 (XingShu Toolbox) — Modular, reversible Windows gaming & system optimization utility"
 readme = "README.md"
 license = { text = "GPL-3.0-or-later" }

@@ -4,11 +4,22 @@ All notable releases and engineering milestones of **星枢工具箱 (XingShu To
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-24 (XingShu Toolbox v1.0 Open-Source Release)
+
 ### Added
+- **Delta Force Compliance Readiness & Defender Exclusion Manager** (`modules/champion/df_readiness.py`, `modules/champion/panel.py`): 10-item read-only readiness probe (PSO cache, DX/NV shader caches, Game Mode, HAGS, MPO, timer resolution, EcoQoS, ACE/SGuard priority, overlay/recorder process check, PCI MSI summary) with strict anti-cheat compliance (no `.ini` or memory edits), plus safe Defender game-folder exclusion management with read-back verification.
+- **Per-Core CPU Load & Parked Indicator Bar Chart** (`modules/sched/core_load.py`, `modules/sched/core_load_widget.py`, `modules/sched/panel.py`): CPUSetSetter-inspired native `QPainter` per-logical-core utilization monitor powered by `NtQuerySystemInformation(SystemProcessorPerformanceInformation)` with zero external dependencies.
+- **Expanded Declarative Metadata** (`core/tweaks_meta.json`): Grew from 14 to 26 high-impact gaming/system entries with Dry-Run preview impact notes, conservative UEFI/HPET advice, and rollback plans.
 - **WinGet Upgrade & Manifest Backup** (`modules/settings/winget_apps.py`, `modules/settings/ui_winget.py`): Read-only `winget upgrade` preview parser (English/Chinese headers), selective batch silent upgrade, and JSON manifest `export` / `import` with schema validation.
 - **Win11 AI & Debloat Additions** (`modules/privacy/engine.py`, `modules/tweaks/ui/tab_debloat.py`): Added reversible toggles for Paint AI (`DisableImageCreator` / `DisableCocreator` / `DisableGenerativeFill`), Notepad AI (`DisableAIFeatures`), and `WSAIFabricSvc`, plus `desk_end_task` surfaced in the Debloat workbench.
-- **Tweak Dry-Run Preview Modal & Declarative Metadata** (`core/tweaks_meta.json`, `core/tweaks_meta.py`, `core/tweak_panel.py`): Added `预览` dialog on every `TweakCard` displaying target vs current registry keys, Xbox/Store/anti-cheat/HDR impact notes, conservative advice (including modern UEFI/HPET guidance for `timer` & `dyn_tick_off`), and rollback plans.
-- **Automated Release Workflow & English README**: Added `.github/workflows/release.yml` (tag-driven dual build + `SHA256SUMS.txt` + `gh release`), added `README.en.md`, and upgraded `.github/workflows/ci.yml` actions (`checkout@v6`, `setup-python@v6`, `upload-artifact@v7`) to clear Node.js 20 deprecation warnings.
+- **Tweak Dry-Run Preview Modal** (`core/tweaks_meta.py`, `core/tweak_panel.py`): Added `预览` dialog on every `TweakCard`.
+- **Automated Release Workflow & English README**: Added `.github/workflows/release.yml` (tag-driven dual build + `SHA256SUMS.txt` + `gh release`), added `README.en.md`, and upgraded `.github/workflows/ci.yml` actions (`checkout@v6`, `setup-python@v6`, `upload-artifact@v7`).
+
+### Fixed & Polished
+- Stripped 47 raw `**...**` Markdown leaks rendered verbatim inside plain-text Qt labels/dialogs across 26 files.
+- Added `atexit` sandbox cleanup in `tests/_env_guard.py` (cutting leftover `%TEMP%` test directories from 1,024 to near zero).
+- Polished Dashboard (4-step onboarding copy, balanced 5:4:4 Bento row, 5×2 quick-tools grid, removed false-active primary buttons, health empty-state hint), Cleanup (replaced `"Clean"` text placeholder, auto-hidden idle status line), and Tweaks (consolidated duplicate filter combo into chip bar).
+- Removed unused `assets/icons/utilities.svg` and updated legacy `JinToolbox/1.0` User-Agent to `XingShu-Toolbox/1.0`.
 
 ## [2.2.0] - 2026-12-10 (Open-Source Milestone & UX Workbench Overhaul)
 

@@ -355,7 +355,7 @@ def set_pool_limits(enabled: bool) -> dict:
         if failed:
             return {
                 "ok": False,
-                "msg": f"内核内存池**部分写入失败**：{', '.join(failed)}"
+                "msg": f"内核内存池部分写入失败：{', '.join(failed)}"
                        f"（成功 {len(_POOL_VALUES) - len(failed)}/{len(_POOL_VALUES)}，"
                        f"已备份可一键恢复）",
             }

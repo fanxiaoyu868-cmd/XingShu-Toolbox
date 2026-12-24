@@ -25,7 +25,7 @@
 
 ## Current Release
 
-Current release: **v2.2.0** (minimalist **3-group, 7-page** workbench architecture; see [CHANGELOG.md](CHANGELOG.md) for details).
+Current release: **v1.0.0** (v1.0 milestone, minimalist **3-group, 7-page** workbench architecture; see [CHANGELOG.md](CHANGELOG.md) for details).
 
 No commercial licensing stubs, no background telemetry, zero hidden network calls.
 

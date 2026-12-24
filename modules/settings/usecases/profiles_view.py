@@ -94,7 +94,7 @@ def apply_precheck(path: str, plan: dict | None) -> dict:
             f"本机没有 {len(buckets.get('unknown') or [])} / "
             f"需管理员 {len(buckets.get('need_admin') or [])} / "
             f"读不出依据 {len(buckets.get('unsure') or [])}。\n\n"
-            f"单项失败**不会回滚已应用项**（会逐项列明）。")
+            f"单项失败不会回滚已应用项（会逐项列明）。")
     return {"allow": True, "title": "应用配置档", "danger": True, "body": body}
 
 

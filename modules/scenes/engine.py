@@ -478,7 +478,7 @@ def restore_scene(ctrl: "MultiStepController | None" = None) -> dict:
     if not is_admin():
         return {
             "ok": False,
-            "msg": "恢复场景档需要管理员权限；已**保留**状态待下次恢复",
+            "msg": "恢复场景档需要管理员权限；已保留状态待下次恢复",
             "noop": False,
             "steps": [],
             "scene": scene_key,

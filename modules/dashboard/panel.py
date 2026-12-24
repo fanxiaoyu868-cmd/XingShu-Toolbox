@@ -121,14 +121,14 @@ class DashboardPanel(
         from ...core.widgets import FlowLayout
         from .usecases import risk_notice as rn
 
-        # 新手 3 步开箱引导横幅（关闭后持久化不再打扰）
+        # 新手 4 步开箱引导横幅（关闭后持久化不再打扰）
         self._onboard_banner = QFrame()
         self._onboard_banner.setObjectName("OnboardingBanner")
         ob_lay = QVBoxLayout(self._onboard_banner)
         ob_lay.setContentsMargins(14, 10, 14, 10)
         ob_lay.setSpacing(6)
         ob_top = QHBoxLayout()
-        ob_title = QLabel("新机开箱 3 步快速就绪 · 全部更改均会先建快照，可随时一键还原")
+        ob_title = QLabel("新机开箱 4 步快速就绪 · 全部更改均会先建快照，可随时一键还原")
         ob_title.setObjectName("CardTitleCompact")
         ob_title.setWordWrap(True)
         ob_top.addWidget(ob_title, 1)
@@ -234,11 +234,15 @@ class DashboardPanel(
         )
         self._gpu_mon_card = self._build_gpu_monitor()
         self._gm_card = self._build_game_mode_card()
-        for card in (self._health_score_card, self._gpu_mon_card, self._gm_card):
+        for card, st in (
+            (self._health_score_card, 5),
+            (self._gpu_mon_card, 4),
+            (self._gm_card, 4),
+        ):
             card.setSizePolicy(
                 QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
             )
-            bottom.addWidget(card, 1)
+            bottom.addWidget(card, st)
         root.addLayout(bottom)
 
         # 黄金首屏优先放高频「场景档与健康直达」，重型「每游戏深度配置」默认折叠到下层
@@ -547,6 +551,8 @@ class DashboardPanel(
             else:
                 self._health_list.addItem("体检探测没有返回条目")
             self._health_list.setVisible(True)
+            if hasattr(self, "_health_empty_hint"):
+                self._health_empty_hint.setVisible(False)
             issue_cnt = sum(1 for item in self._health_items if not item.get("ok"))
             if hasattr(self, "_health_score_card"):
                 self._health_score_card.set_score(
@@ -575,6 +581,8 @@ class DashboardPanel(
             self._diagnose_btn.setEnabled(True)
             self._diag_apply_btn.setEnabled(False)
             self._health_list.setVisible(False)
+            if hasattr(self, "_health_empty_hint"):
+                self._health_empty_hint.setVisible(True)
             self._scene_detail.setText(error_tail(e))
 
         run_task(work, on_done, on_err=on_err)

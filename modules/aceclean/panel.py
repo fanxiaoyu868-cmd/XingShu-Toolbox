@@ -92,7 +92,7 @@ class AceCleanSection(QWidget):
         box = SectionCard("旧版本驱动 / 日志缓存")
         bv = box.body_layout()
         hint = QLabel(
-            "勾选要处理的项。清理会**移入隔离区**（不是删除），随时可还原；"
+            "勾选要处理的项。清理会移入隔离区（不是删除），随时可还原；"
             "驱动文件默认不勾选 —— 只清日志/缓存最安全。"
         )
         hint.setObjectName("SubTitle")
@@ -271,11 +271,11 @@ class AceCleanSection(QWidget):
         if not confirm(
             self,
             "确认清理 ACE 残留",
-            f"将把选中的 {len(picked)} 个文件**移入隔离区**（不是删除，可随时还原）。\n\n"
+            f"将把选中的 {len(picked)} 个文件移入隔离区（不是删除，可随时还原）。\n\n"
             "提示：\n"
             "· 若文件被 ACE 进程占用会跳过，请先正常退出游戏再试；\n"
             "· 驱动文件被清理后，游戏下次启动会自动重新下载安装 ACE；\n"
-            "· 清理后**重启前请勿启动游戏**。\n\n确定继续吗？",
+            "· 清理后重启前请勿启动游戏。\n\n确定继续吗？",
             danger=True,
         ):
             self._msg.setText("已取消。")
@@ -331,14 +331,14 @@ class AceCleanSection(QWidget):
         if counts.get("other"):
             others = [f"{e['exe']}={e['cpu_priority']}"
                       for e in st.get("entries", []) if e.get("kind") == "other"]
-            extra = ("\n\n注意：以下进程当前带着**不是本工具设的**优先级（"
+            extra = ("\n\n注意：以下进程当前带着不是本工具设的优先级（"
                      + "、".join(others) + "）。\n"
-                     "本工具会先把原值记进改动前快照，「恢复默认」时按那个值**写回**"
+                     "本工具会先把原值记进改动前快照，「恢复默认」时按那个值写回"
                      "（不是删除）。")
         if not confirm(
             self,
             "确认应用优先级降级",
-            "将把 ACE 相关进程（SGuard 等）的 CPU 优先级设为**最低**（写 HKLM 的 IFEO）。\n\n"
+            "将把 ACE 相关进程（SGuard 等）的 CPU 优先级设为最低（写 HKLM 的 IFEO）。\n\n"
             "作用：减少它们与游戏抢 CPU / 磁盘 / 内存。\n"
             "重启后生效，可随时「恢复默认」。" + extra + "\n\n确定继续吗？",
         ):

@@ -554,7 +554,7 @@ def apply_profile(
     failed = [t for t, r in results if not r.get("ok", True)]
     partial = bool(failed) and bool(applied)
     if partial:
-        msg += (f"｜**部分生效**：{len(applied)} 项已生效，{len(failed)} 项未生效"
+        msg += (f"｜部分生效：{len(applied)} 项已生效，{len(failed)} 项未生效"
                 f"（{'、'.join(failed)}）；已生效的项不会因整体失败而自动撤销")
     # T91：变更审计埋点（尽力而为）
     if not dry_run:
@@ -721,7 +721,7 @@ def restore_power_to_before(exe: str, *, dry_run: bool = False) -> dict:
     if not is_admin():
         return {
             "ok": False,
-            "msg": f"回切电源需要管理员权限；已**保留**记录（{before[:8]}…）待下次回切",
+            "msg": f"回切电源需要管理员权限；已保留记录（{before[:8]}…）待下次回切",
             "noop": False,
         }
     if not set_active(before):
@@ -734,7 +734,7 @@ def restore_power_to_before(exe: str, *, dry_run: bool = False) -> dict:
             logger.warning("gamesession restore_power 失败审计记录失败: %s", exc)
         return {
             "ok": False,
-            "msg": f"回切电源 {before[:8]}… 失败（已**保留**记录，下次仍会尝试）",
+            "msg": f"回切电源 {before[:8]}… 失败（已保留记录，下次仍会尝试）",
             "noop": False,
         }
     # 只有真正写成功，才消费记录
@@ -821,7 +821,7 @@ def restore_network_to_before(exe: str, *, dry_run: bool = False) -> dict:
     if not is_admin():
         return {
             "ok": False,
-            "msg": f"回切网络项需要管理员权限；已**保留**记录（{','.join(to_off)}）待下次回切",
+            "msg": f"回切网络项需要管理员权限；已保留记录（{','.join(to_off)}）待下次回切",
             "noop": False,
         }
 
@@ -841,7 +841,7 @@ def restore_network_to_before(exe: str, *, dry_run: bool = False) -> dict:
         return {
             "ok": False,
             "msg": (f"已关闭 {'、'.join(done) if done else '（无）'}；"
-                    f"失败 {','.join(failed)}（已**保留**记录，下次仍会尝试）"),
+                    f"失败 {','.join(failed)}（已保留记录，下次仍会尝试）"),
             "noop": False,
         }
     # 只有全部成功，才消费记录
@@ -910,7 +910,7 @@ def restore_adapter_to_before(exe: str, *, dry_run: bool = False) -> dict:
         return {
             "ok": False,
             "msg": (f"回切网卡高级属性需要管理员权限；"
-                    f"已**保留**记录（{','.join(targets)}）待下次回切"),
+                    f"已保留记录（{','.join(targets)}）待下次回切"),
             "noop": False,
         }
 
@@ -933,7 +933,7 @@ def restore_adapter_to_before(exe: str, *, dry_run: bool = False) -> dict:
         return {
             "ok": False,
             "msg": (f"已还原网卡 {'、'.join(restored) if restored else '（无）'}；"
-                    f"失败 {','.join(failed)}（已**保留**记录，下次仍会尝试）"),
+                    f"失败 {','.join(failed)}（已保留记录，下次仍会尝试）"),
             "noop": False,
         }
     pop_adapter_before(exe)

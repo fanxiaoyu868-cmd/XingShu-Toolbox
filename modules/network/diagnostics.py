@@ -126,7 +126,7 @@ def speed_test(url: str = _DEFAULT_SPEED_URL, timeout: int = 30) -> dict:
     """Download a fixed-size payload and report throughput in Mbps."""
     try:
         start = time.time()
-        req = urllib.request.Request(url, headers={"User-Agent": "JinToolbox/1.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "XingShu-Toolbox/1.0"})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             total = 0
             while True:

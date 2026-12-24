@@ -107,7 +107,8 @@ class TweaksPanel(
         self._simple_hint.setVisible(bool(simple and hidden))
         root.addWidget(self._simple_hint)
 
-        self._status = QLabel("就绪")
+        self._status = QLabel("")
+        self._status.setVisible(False)
         root.addWidget(self._status)
 
     def _build_debloat_tab(self) -> QWidget:
@@ -235,9 +236,14 @@ class TweaksPanel(
     # ------------------------------------------------------------------
     # Common
     # ------------------------------------------------------------------
+    def _set_status(self, text: str) -> None:
+        t = (text or "").strip()
+        self._status.setText(t)
+        self._status.setVisible(bool(t) and t != "就绪")
+
     def _begin_operation(self) -> bool:
         if self._busy > 0:
-            self._status.setText("上一项操作仍在进行，请稍候…")
+            self._set_status("上一项操作仍在进行，请稍候…")
             return False
         self._busy = 1
         return True
@@ -249,7 +255,7 @@ class TweaksPanel(
         self._end_operation()
         from ...core.ui import error_tail
 
-        self._status.setText(f"操作失败：{error_tail(traceback_text)}")
+        self._set_status(f"操作失败：{error_tail(traceback_text)}")
         from ...core.log import get_logger
 
         get_logger().error("tweak task raised: %s", traceback_text)
@@ -280,7 +286,7 @@ class TweaksPanel(
                 return
             for tid, card in self._cards.items():
                 card.update_state(states)
-            self._status.setText("已读取优化项状态")
+            self._set_status("已读取优化项状态")
 
         def on_error(err: str) -> None:
             self._refreshing_states = False
@@ -295,7 +301,7 @@ class TweaksPanel(
             result = {}
         ok = bool(result.get("ok", True))
         msg = result.get("msg", "操作完成")
-        self._status.setText(f"{'' if ok else '操作失败：'}{msg}")
+        self._set_status(f"{'' if ok else '操作失败：'}{msg}")
         self._refresh_registry_states(force=True)
         # 应用/恢复 前台窗口调度后同步刷新"当前值"标签（此前需手动点"刷新状态"）
         if hasattr(self, "_win32_status"):

@@ -169,7 +169,7 @@ class DlssPanel(QWidget):
         npintro = QLabel(
             "扫描本地磁盘中的 NVIDIA Profile Inspector 配置（.nip，驱动级预设），"
             "内置预设（如 Dun极意）开箱即用。「原生应用」直接写入驱动数据库，"
-            "**无需安装或运行 Profile Inspector**；应用前自动生成快照，可一键精确还原。"
+            "无需安装或运行 Profile Inspector；应用前自动生成快照，可一键精确还原。"
         )
         npintro.setWordWrap(True)
         npintro.setObjectName("SubTitle")

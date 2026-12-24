@@ -38,4 +38,4 @@ SERVICE = ServiceDescriptor(
     uses_external_commands=True,
     backup_kind="disk",
     notes="注册表开关族走 F6 构建期工厂（optimizer.build_network_registry_operation + "
-          "run_network_registry_operation），**不常驻操作注册表**。")
+          "run_network_registry_operation），不常驻操作注册表。")

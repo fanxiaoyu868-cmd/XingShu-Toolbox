@@ -271,7 +271,7 @@ def clean_leftovers(paths: list[str], *, include_drivers: bool = False) -> dict:
     if skipped:
         msg += f"，跳过 {len(skipped)} 个（占用/非目标类型/驱动未勾选）"
     if unrecorded:
-        msg += f"，{len(unrecorded)} 个**没搬**（原路径记不上 ⇒ 搬了就还原不回原位置）"
+        msg += f"，{len(unrecorded)} 个没搬（原路径记不上 ⇒ 搬了就还原不回原位置）"
     if failed:
         msg += f"，**失败 {len(failed)} 个**"
     return Result(ok=ok, msg=msg, noop=not moved,
@@ -449,7 +449,7 @@ def priority_status() -> dict:
     msg = (f"本工具改过 {counts['ours']}/{n} 个；"
            f"没动过 {counts['unset']}/{n} 个")
     if counts["other"]:
-        msg += (f"；另有 {counts['other']}/{n} 个带着**不是本工具设的** "
+        msg += (f"；另有 {counts['other']}/{n} 个带着不是本工具设的 "
                 f"CpuPriorityClass（实际值 {sorted(other_values)}）"
                 f"—— 那是别的程序配的，本工具的「恢复」不会去动它以外的东西")
     if unreadable:

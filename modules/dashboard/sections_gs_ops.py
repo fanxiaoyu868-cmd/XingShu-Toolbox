@@ -113,7 +113,7 @@ class DashboardGameSessionOpsMixin:
         gs_sec = max(1, gs_ms // 1000)
         if not self._dp_confirm(
             self, "确认开启自动侦测",
-            f"开启后每 {gs_sec} 秒检测已配置的游戏进程，命中时**自动应用**其深配置"
+            f"开启后每 {gs_sec} 秒检测已配置的游戏进程，命中时自动应用其深配置"
             "（改电源/网络/注册表），游戏退出时按配置回切。\n是否继续？",
             danger=True,
         ):

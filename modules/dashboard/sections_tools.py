@@ -133,13 +133,14 @@ class DashboardToolsMixin:
         for tool in discover_quick_tools():
             items.append((tool.label, tool.tip, lambda _=False, tgt=tool.target: self._launch_quick_tool(tgt)))
 
+        cols = 5 if (len(items) > 8 and len(items) % 5 == 0) else 4
         for i, (label, tip, cb) in enumerate(items):
             btn = QPushButton(label)
-            btn.setObjectName("CompactPrimary" if i == 0 else "CompactBtn")
+            btn.setObjectName("CompactBtn")
             btn.setToolTip(tip)
             btn.clicked.connect(cb)
-            grid.addWidget(btn, i // 4, i % 4)
-        for col in range(4):
+            grid.addWidget(btn, i // cols, i % cols)
+        for col in range(cols):
             grid.setColumnStretch(col, 1)
         v.addLayout(grid)
 

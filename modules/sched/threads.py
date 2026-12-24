@@ -667,7 +667,7 @@ def pin_main_thread(pid: int, logical: int, *, protected,
     entry["problems"] = problems
     _save(_entry_for(data, key, entry))
     return Result(ok=False,
-                  msg=f"写后读回不符且**没能确认回滚成功**：条目 {key} 留在盘上标为 "
+                  msg=f"写后读回不符且没能确认回滚成功：条目 {key} 留在盘上标为 "
                       f"recovery_required，请点「恢复」或在退出前核对（这不是"
                       f"「已经恢复」，两回事）",
                   extra={"code": "recovery_required", "key": key, "tid": tid,
@@ -750,7 +750,7 @@ def restore_thread(pid: int) -> Result:
         return Result(ok=True, msg=f"线程级定核已恢复并读回一致（{done} 个线程）",
                       extra={"restored": done})
     msg = (f"恢复：{done} 个已读回一致"
-           f"；{kept} 条因四元键不符**没写**（留在盘上等人工核对）"
+           f"；{kept} 条因四元键不符没写（留在盘上等人工核对）"
            f"；{len(failed)} 条失败")
     return Result(ok=not (kept or failed), msg=msg,
                   extra={"restored": done, "held": kept, "failed": failed})

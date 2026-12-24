@@ -399,7 +399,7 @@ def compile_intent(it: Intent, view: TopologyView) -> Compiled:
             return Compiled.fail(
                 CODE_EXPLICIT_ABSENT,
                 f'这份意图钉死的编号 {sorted(missing)} 不在本机拓扑里（本机可用 '
-                f'{min(order)}-{max(order)}）。钉死的编号**不做翻译**：换一台机器同一个数字'
+                f'{min(order)}-{max(order)}）。钉死的编号不做翻译：换一台机器同一个数字'
                 f'指向另一个物理核，照套就是 ISS-085 那个「静默绑错核」的形状')
         pool = sorted(set(it.explicit), key=lambda n: order[n])
         reasons.append(f'候选集来自钉死的编号：{list(pool)}')

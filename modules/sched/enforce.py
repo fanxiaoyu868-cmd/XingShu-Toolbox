@@ -353,7 +353,7 @@ def report_live() -> str:
     names = "、".join(f"{t['name']}({t['pid']})" for t in targets[:5])
     more = f" 等 {len(targets)} 个" if len(targets) > 5 else ""
     risky = [t for t in targets if not t["restorable"]]
-    tail = (f"；其中 {len(risky)} 个**只报告不自动恢复**（{_refusals(risky)}）"
+    tail = (f"；其中 {len(risky)} 个只报告不自动恢复（{_refusals(risky)}）"
             if risky else "")
     return (f"调度：{names}{more} 仍带着本工具的改动（进程自己退出后自动失效；"
             f"要立刻还原可在应用调度页点「恢复原始设置」，或打开配置项 "

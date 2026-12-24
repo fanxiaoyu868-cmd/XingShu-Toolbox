@@ -19,6 +19,7 @@ r"""把 ``%LOCALAPPDATA%`` / ``%APPDATA%`` 指向临时目录，**必须在导�
 """
 from __future__ import annotations
 
+import atexit
 import os
 import shutil
 import sys
@@ -56,6 +57,14 @@ if "chudong_toolbox" in sys.modules:
 
 _prune_stale()
 shutil.rmtree(SANDBOX, ignore_errors=True)
+
+
+def _cleanup_self_sandbox(_p: Path = SANDBOX) -> None:
+    """进程正常退出时自动清理本次测试沙箱，防止 %TEMP% 持续堆积上千个空目录。"""
+    shutil.rmtree(_p, ignore_errors=True)
+
+
+atexit.register(_cleanup_self_sandbox)
 for _sub in ("Local", "Roaming"):
     (SANDBOX / _sub).mkdir(parents=True, exist_ok=True)
 

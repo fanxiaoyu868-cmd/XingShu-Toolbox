@@ -518,7 +518,7 @@ class CorexPanel(QWidget):
                 f"把主线程钉到逻辑处理器 {anchor}（集合里的第一个核作为锚点）。\n"
                 f"绑错线程的后果是卡顿与爆音，不是「设置没生效」；引擎会先认定主线程"
                 f"（创建时间唯一最早 + 离进程创建时间 ≤1 毫秒），判不定就一个字节都不写。\n"
-                f"这一步**不进**自动轮询、**不进**场景档，只在此刻生效一次。"):
+                f"这一步不进自动轮询、不进场景档，只在此刻生效一次。"):
             return
         self._set_status("正在钉主线程…")
         run_task(threads.pin_main_thread, self._on_pinned, proc["pid"], anchor,
@@ -629,13 +629,13 @@ class CorexPanel(QWidget):
         guarded = len(plan.get("skipped_protected") or [])
         if not confirm(
                 self, "确认施加保留域（全机动作）",
-                f"把核 {reserved} 从**每一个非保护进程**的允许集合里摘掉，"
+                f"把核 {reserved} 从每一个非保护进程的允许集合里摘掉，"
                 f"共 {len(planned)} 个进程；PROTECTED 硬闸挡掉 {guarded} 个。\n\n"
                 "三条必须说清的：\n"
-                "① 新建的进程**继承不到**这个限制（它从父进程拿掩码），要维持得再点一次；\n"
+                "① 新建的进程继承不到这个限制（它从父进程拿掩码），要维持得再点一次；\n"
                 "② 每个进程至少还留 1 个可用核，摘不动的会被跳过而不是把整件事否掉；\n"
                 "③ 改前原值落盘，可用「解除保留域」一键加回；进程自己退出后限制随进程消失。\n\n"
-                "中途若有进程写失败，已写成的会**按逆序回滚**（不会留下半套保留域）。",
+                "中途若有进程写失败，已写成的会按逆序回滚（不会留下半套保留域）。",
                 danger=True):
             return
         self._set_status("正在施加保留域…")
@@ -656,7 +656,7 @@ class CorexPanel(QWidget):
             return
         if not confirm(self, "确认解除保留域",
                        f"把摘掉的核加回 {len(tracked)} 个进程的允许集合。\n\n"
-                       "pid 已被复用的那一条**不会被写**（记录会留着并说明原因），"
+                       "pid 已被复用的那一条不会被写（记录会留着并说明原因），"
                        "以免把陌生进程的原值改掉。",
                        danger=True):
             return

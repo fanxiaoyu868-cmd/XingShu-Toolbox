@@ -1,7 +1,7 @@
 # 星枢工具箱 交付产物校验和 —— 由 tools/build.py 自动生成，请勿手改
-# 版本: v2.2.0    生成时间: 2026-12-10 12:03:25
+# 版本: v1.0.0    生成时间: 2026-12-24 11:33:02
 # 说明: 产物本体在 dist/（未入库），故本文件是产物指纹的**唯一权威来源**。
 #       文档请引用本文件，不要在各处硬编码 SHA（重建即变，人工同步必滞后）。
 
-e1c315220cf1b9b6cc4d967c843c6cab23e06708c5093c657668a4a798b0c62d  dist/星枢工具箱.exe   # onefile, 35514179 bytes
-31eccbfa9db513dd04d492f503bc5b176bc98861e5143a67fa912eeb94282e77  dist/星枢工具箱/星枢工具箱.exe   # onedir, 4164090 bytes
+2c0ac8fae6338d37abe66ae6f2f5528c73e258ea8d2bfe59cb7d595fab41388a  dist/星枢工具箱.exe   # onefile, 35562089 bytes
+0b0888de1142cafe89a340f8e238025dcde7557ee130de53503d1a53a418ea40  dist/星枢工具箱/星枢工具箱.exe   # onedir, 4207273 bytes

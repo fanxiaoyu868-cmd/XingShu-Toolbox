@@ -172,7 +172,7 @@ def recommend(measured_ms: float | None = None) -> dict:
         "presets": list(PRESETS_MS),
         "suggested_ms": DEFAULT_PRESET_MS,
         "caveat": (
-            "这是基于内核读数与社区常用档位的**启发式建议**，不是实测最优值："
+            "这是基于内核读数与社区常用档位的启发式建议，不是实测最优值："
             "真正的输入延迟/帧 pacing 收益需要 PresentMon 级测量才能得出。"
             "想要权威数字请用 timertool-rs / TimerResBenchmark 实测后手动填入。"
             "另：0.5ms 以下会显著增加时钟中断频率（功耗与温度上升），"
@@ -268,7 +268,7 @@ def scan(presets_ms=None) -> dict:
     accepted = [r for r in rows if r["accepted"]]
     msg = ("内核实际接受的档位：" + "/".join(f"{v:g}" for v in
              [r["requested_ms"] for r in accepted]) if accepted
-             else "**没有任何档位被内核接受**——说明没有进程在请求更细的间隔，"
+             else "没有任何档位被内核接受——说明没有进程在请求更细的间隔，"
                   "光改注册表不会让系统更灵敏（这不是故障）")
     if not restore_ok:
         back = orig if status == "ok" else "（原本不存在，需删除该值）"

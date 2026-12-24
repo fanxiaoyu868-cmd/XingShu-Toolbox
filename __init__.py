@@ -20,5 +20,5 @@ Adding a new tool requires exactly two edits (v1.2.52 / F1 起；旧的"三处�
    ``build.spec`` 由 NAV_LAYOUT 派生 hiddenimports，新增页面无需再手抄打包清单。
 """
 
-__version__ = "2.2.0"
+__version__ = "1.0.0"
 __app_name__ = "星枢工具箱"

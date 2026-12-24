@@ -458,7 +458,7 @@ class HypoMuxProxy:
         if not proxy_ok:
             return {
                 "ok": False,
-                "msg": "HypoMux 已停止，但**系统代理还原失败**：代理可能仍指向已停止的端口，"
+                "msg": "HypoMux 已停止，但系统代理还原失败：代理可能仍指向已停止的端口，"
                        "会导致整机断网。请到「网络」页手动关闭系统代理，"
                        "或在 Windows 设置 → 网络和 Internet → 代理 中关闭使用代理服务器。",
             }

@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QGridLayout,
     QHBoxLayout,
     QLabel,
+    QListWidget,
     QPushButton,
     QVBoxLayout,
     QWidget,
@@ -22,7 +23,7 @@ from ...core.admin import admin_msg, is_admin
 from ...core.taskrun import run_task
 from ...core.ui import confirm, error_tail
 from ...core.widgets import PageHeader, SectionCard, StatusPill
-from . import graphics, k_model, psocleaner
+from . import df_readiness, graphics, k_model, psocleaner
 
 
 class ChampionPanel(QWidget):
@@ -50,6 +51,8 @@ class ChampionPanel(QWidget):
         grid.addWidget(self._build_psocache(), 0, 0)
         grid.addWidget(self._build_shaders(), 0, 1)
         grid.addWidget(self._build_k_model(), 1, 0, 1, 2)
+        grid.addWidget(self._build_readiness_card(), 2, 0, 1, 2)
+        grid.addWidget(self._build_defender_excl_card(), 3, 0, 1, 2)
         grid.setColumnStretch(0, 1)
         grid.setColumnStretch(1, 1)
         root.addLayout(grid)
@@ -146,7 +149,7 @@ class ChampionPanel(QWidget):
             "确认清理 PSO 缓存",
             ("将把 PSO 缓存移入回收站（之后还能从回收站还原）。是否继续？"
              if to_recycle else
-             "将**永久删除** PSO 缓存文件（不进回收站，删掉就找不回来）。是否继续？"),
+             "将永久删除 PSO 缓存文件（不进回收站，删掉就找不回来）。是否继续？"),
             danger=not to_recycle,
             confirm_text="移入回收站" if to_recycle else "永久删除",
         ):
@@ -310,6 +313,190 @@ class ChampionPanel(QWidget):
                 self._k_status.setText(st["detail"]),
             ),
             on_err=lambda e: self._k_state.set_status("读取失败", "warn"),
+        )
+
+    # --- 三角洲备战合规体检 & Overlay 排查 ----------------------------
+    def _build_readiness_card(self) -> QFrame:
+        box = SectionCard("三角洲备战合规体检 & Overlay 排查")
+        self._ready_pill = StatusPill("待体检", "neutral")
+        box.add_header_widget(self._ready_pill)
+        v = box.body_layout()
+
+        note = QLabel(df_readiness.COMPLIANCE_NOTE)
+        note.setObjectName("SubTitle")
+        note.setWordWrap(True)
+        v.addWidget(note)
+
+        row = QHBoxLayout()
+        row.setSpacing(10)
+        self._ready_btn = QPushButton("一键备战体检")
+        self._ready_btn.setObjectName("CompactPrimary")
+        self._ready_btn.clicked.connect(self._run_readiness)
+        row.addWidget(self._ready_btn)
+        row.addStretch(1)
+        v.addLayout(row)
+
+        self._ready_list = QListWidget()
+        self._ready_list.setWordWrap(True)
+        self._ready_list.setMinimumHeight(140)
+        self._ready_list.setMaximumHeight(220)
+        self._ready_list.setVisible(False)
+        v.addWidget(self._ready_list)
+        return box
+
+    def _run_readiness(self) -> None:
+        self._ready_btn.setEnabled(False)
+        self._ready_pill.set_status("体检中…", "accent")
+        run_task(
+            df_readiness.run_readiness_check,
+            self._on_readiness_done,
+            on_err=self._on_readiness_err,
+        )
+
+    def _on_readiness_done(self, res: dict) -> None:
+        self._ready_btn.setEnabled(True)
+        checks = res.get("checks") or []
+        ok_n = int(res.get("ok_count", 0))
+        warn_n = int(res.get("warn_count", 0))
+        self._ready_pill.set_status(
+            f"{ok_n} 就绪 / {warn_n} 关注",
+            "ok" if warn_n == 0 else "warn",
+        )
+        self._ready_list.clear()
+        tag_map = dict(ok="[OK]", warn="[!]", accent="[i]", neutral="[-]")
+        for c in checks:
+            tag = tag_map.get(c.get("tone", "neutral"), "[-]")
+            line = f"{tag} {c['label']}：{c['state']}  —  {c['detail']}"
+            if c.get("tone") == "warn" and c.get("advice"):
+                line += f"\n      建议：{c['advice']}"
+            self._ready_list.addItem(line)
+        self._ready_list.setVisible(bool(checks))
+        self._set_status(res.get("msg", "备战体检完成"))
+
+    def _on_readiness_err(self, err: object) -> None:
+        self._ready_btn.setEnabled(True)
+        self._ready_pill.set_status("读取失败", "danger")
+        self._set_status(f"备战体检失败：{error_tail(err)}")
+
+    # --- Defender 游戏目录排除项（可选） ---------------------------------
+    def _build_defender_excl_card(self) -> QFrame:
+        box = SectionCard("Defender 游戏目录排除项（可选 · 仅限特定游戏文件夹）")
+        self._excl_pill = StatusPill("未读取", "neutral")
+        box.add_header_widget(self._excl_pill)
+        v = box.body_layout()
+
+        hint = QLabel(
+            "对标 PC-Optimization-Hub：仅建议将明确的游戏安装目录加入 Defender 排除项以降低读盘扫盘抖动；"
+            "自动拒绝盘符根目录、系统目录与符号链接，修改后经 Get-MpPreference 读回核验。"
+        )
+        hint.setObjectName("SubTitle")
+        hint.setWordWrap(True)
+        v.addWidget(hint)
+
+        self._excl_list = QListWidget()
+        self._excl_list.setMaximumHeight(110)
+        self._excl_list.setVisible(False)
+        v.addWidget(self._excl_list)
+
+        row = QHBoxLayout()
+        row.setSpacing(10)
+        ref_btn = QPushButton("刷新列表")
+        ref_btn.setObjectName("CompactBtn")
+        ref_btn.clicked.connect(self._refresh_exclusions)
+        add_btn = QPushButton("添加游戏目录…")
+        add_btn.setObjectName("CompactBtn")
+        add_btn.clicked.connect(self._add_exclusion)
+        rem_btn = QPushButton("移除选中项")
+        rem_btn.setObjectName("CompactBtn")
+        rem_btn.clicked.connect(self._remove_exclusion)
+        for b in (ref_btn, add_btn, rem_btn):
+            row.addWidget(b)
+        row.addStretch(1)
+        v.addLayout(row)
+
+        self._excl_status = QLabel("")
+        self._excl_status.setObjectName("SubTitle")
+        self._excl_status.setWordWrap(True)
+        self._excl_status.setVisible(False)
+        v.addWidget(self._excl_status)
+        return box
+
+    def _refresh_exclusions(self) -> None:
+        self._excl_pill.set_status("读取中…", "accent")
+        run_task(
+            df_readiness.list_defender_exclusions,
+            self._on_exclusions_loaded,
+            on_err=lambda e: (
+                self._excl_pill.set_status("读取失败", "warn"),
+                self._set_excl_status(error_tail(e)),
+            ),
+        )
+
+    def _set_excl_status(self, text: str) -> None:
+        t = (text or "").strip()
+        self._excl_status.setText(t)
+        self._excl_status.setVisible(bool(t))
+
+    def _on_exclusions_loaded(self, res: dict) -> None:
+        if not res.get("ok"):
+            self._excl_pill.set_status("不可用", "neutral")
+            self._excl_list.setVisible(False)
+            self._set_excl_status(res.get("msg", ""))
+            return
+        paths_list = res.get("paths") or []
+        tracked = {p.lower() for p in (res.get("tracked") or [])}
+        self._excl_list.clear()
+        for p in paths_list:
+            prefix = "[星枢添加] " if p.lower() in tracked else "[现有] "
+            self._excl_list.addItem(prefix + p)
+        self._excl_list.setVisible(bool(paths_list))
+        self._excl_pill.set_status(f"{len(paths_list)} 条", "ok" if paths_list else "neutral")
+        self._set_excl_status(res.get("msg", ""))
+
+    def _add_exclusion(self) -> None:
+        if not is_admin():
+            self._set_excl_status(admin_msg("添加 Defender 排除项"))
+            return
+        folder = QFileDialog.getExistingDirectory(self, "选择要加入 Defender 排除项的游戏目录")
+        if not folder:
+            return
+        if not confirm(
+            self,
+            "确认添加 Defender 排除目录",
+            f"将把以下目录加入 Windows Defender 排除列表（跳过实时扫描）：\n{folder}\n\n"
+            "仅建议添加可信游戏安装目录，添加后可随时移除。确定继续吗？",
+            danger=True,
+        ):
+            return
+        self._set_excl_status("正在添加并读回核验…")
+        run_task(
+            lambda: df_readiness.add_defender_exclusion(folder),
+            lambda r: (self._set_excl_status(r.get("msg", "")), self._refresh_exclusions()),
+            on_err=lambda e: self._set_excl_status(error_tail(e)),
+        )
+
+    def _remove_exclusion(self) -> None:
+        if not is_admin():
+            self._set_excl_status(admin_msg("移除 Defender 排除项"))
+            return
+        cur = self._excl_list.currentItem()
+        if cur is None:
+            self._set_excl_status("请先在列表中选中一条排除路径。")
+            return
+        raw = cur.text()
+        path = raw.split("] ", 1)[1].strip() if "] " in raw else raw.strip()
+        if not confirm(
+            self,
+            "确认移除 Defender 排除目录",
+            f"将从 Windows Defender 排除列表移除：\n{path}\n\n确定继续吗？",
+            danger=True,
+        ):
+            return
+        self._set_excl_status("正在移除并读回核验…")
+        run_task(
+            lambda: df_readiness.remove_defender_exclusion(path),
+            lambda r: (self._set_excl_status(r.get("msg", "")), self._refresh_exclusions()),
+            on_err=lambda e: self._set_excl_status(error_tail(e)),
         )
 
     # --- 统一刷新 -------------------------------------------------------

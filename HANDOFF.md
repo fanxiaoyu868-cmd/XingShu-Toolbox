@@ -17,7 +17,7 @@
 
 | 项 | 值 |
 |---|---|
-| 版本 | `v2.2.0`（`__init__.py`；HEAD 见 `git log -1`） |
+| 版本 | `v1.0.0`（`__init__.py`；HEAD 见 `git log -1`） |
 | 页面数 | **7**（由 `core/framework/registry.py::NAV_LAYOUT` 派生，v2.2 重构为 3 组 7 页工作台聚合布局） |
 | 无头自检 | `QT_QPA_PLATFORM=offscreen CHUDONG_SELFTEST=1` → 预期 **stderr** 出 `built=7 failed=0`，**进程退出码 0**。摘要走 `bootstrap._emit_selftest_summary()`，两条流都不可用（windowed 且未重定向）时**只写日志、不拦退出**（ISS-143；旧实现把未受保护的 `print(file=sys.stderr)` 与两次 `flush()` 排在 `os._exit()` 之前，那种条件下自检进程永不退出）。`tools/build.py` 用 `capture_output=True` 恰好给了管道，所以交付门禁看不见这个洞 —— 手敲文档命令才会撞上 |
 | 测试入口 | `run_all.py --quick`（安全组）／`--all`（非 LIVE verify）／`--live`（显式改系统，唯一放行 LIVE 的档位）／`--only a,b`（**不给 LIVE 放行**，见 ISS-152） |
